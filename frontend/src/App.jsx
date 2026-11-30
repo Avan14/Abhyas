@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import { closeMic, openMic, stopSpeaking } from './audio.js'
-import { Home, NewLearner, Ready } from './Learners.jsx'
+import { Home } from './home.jsx'
+import { NewLearner, Ready } from './Learners.jsx'
 import Session from './Session.jsx'
 import { addAttempts, addLearner, load, removeLearner, save, setNumerals } from './store.js'
 import { Card, Dashboard } from './Teacher.jsx'
@@ -106,8 +107,9 @@ export default function App() {
     )
   }
 
+  // the first screen has room to spread out on a wide display
   return (
-    <main>
+    <main className={screen.name === 'home' ? 'wide' : undefined}>
       {unsaved && <p role="alert" className="warning">फ़ोन में जगह नहीं है — प्रगति सेव नहीं हो रही।</p>}
       <div className="screen" key={`${screen.name}-${screen.id}`}>{view()}</div>
     </main>

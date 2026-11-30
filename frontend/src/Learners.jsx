@@ -2,47 +2,14 @@
 import { useState } from 'react'
 
 import bank from '../../content/items.json'
-import { Rangoli } from './art.jsx'
 import { phrase, say } from './audio.js'
 import { DiyaWeek, LevelPath } from './journey.jsx'
-import { HoldButton, Next, Speak } from './parts.jsx'
-import { MAX_LEARNERS, numerals } from './store.js'
+import { Next, Speak } from './parts.jsx'
+import { numerals } from './store.js'
 
 const SYMBOLS = { '🥭': 'आम', '🌸': 'फूल', '🪔': 'दीया', '⭐': 'तारा', '🐘': 'हाथी', '🌙': 'चाँद' }
 
 export const Back = ({ onClick }) => <button type="button" className="back" onClick={onClick}>← वापस</button>
-
-export function Home({ learners, onPick, onNew, onTeacher }) {
-  const pick = (l) => {
-    onPick(l.id)
-    say(`नमस्ते ${l.name} जी। आज पाँच मिनट अभ्यास करें?`) // after onPick, which silences the last screen
-  }
-  return (
-    <section>
-      <div className="toran" aria-hidden="true" />
-      <div className="brand">
-        <Rangoli />
-        <h1>अभ्यास</h1>
-        <p>हर दिन थोड़ा, भरोसा ज़्यादा</p>
-      </div>
-      {learners.length > 0 && <p className="prompt">अपना निशान छूइए</p>}
-      <div className="grid">
-        {learners.map((l) => (
-          <button type="button" className="tile" key={l.id} onClick={() => pick(l)}>
-            <span className="medallion" aria-hidden="true">{l.symbol}</span>
-            {l.name}
-          </button>
-        ))}
-      </div>
-      {learners.length < MAX_LEARNERS && (
-        <button type="button" className={learners.length ? 'dashed' : 'primary'} onClick={onNew}>＋ नया शिक्षार्थी</button>
-      )}
-      {learners.length > 0 && (
-        <HoldButton className="link" onDone={onTeacher}>शिक्षक — दबाकर रखें</HoldButton>
-      )}
-    </section>
-  )
-}
 
 const ORDER = ['who', 'age', 'notice']
 
