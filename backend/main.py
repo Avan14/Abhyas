@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import time
 from pathlib import Path
 from typing import Literal
@@ -11,6 +12,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import sarvam
+from limits import Budget
 from parsers import AMBIGUOUS, parse_amount, parse_time, parse_weekday
 from reading import score_reading
 
@@ -24,7 +26,9 @@ MAX_BODY = 1_000_000
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("abhyas")
-app = FastAPI(title="Abhyas")
+# no API explorer on a public server
+app = FastAPI(title="Abhyas", docs_url=None, redoc_url=None, openapi_url=None)
+budget = Budget(int(os.environ.get("ASR_PER_MINUTE", 40)), int(os.environ.get("ASR_PER_DAY", 2000)))
 
 
 @app.middleware("http")
@@ -43,13 +47,17 @@ async def asr_unavailable(request, error):
     return JSONResponse({"status": "ASR_UNAVAILABLE"}, 503)
 
 
-async def recognise(file: UploadFile, keyterms: list[str] | None = None) -> dict | None:
+async def recognise(request: Request, file: UploadFile, keyterms: list[str] | None = None) -> dict | None:
     """The transcript, or None for an empty recording."""
     mime = (file.content_type or "").split(";")[0]
     if not mime.startswith("audio/"):
         raise HTTPException(415, "audio only")
     audio = await file.read()
-    return await sarvam.transcribe(audio, mime, keyterms) if audio else None
+    if not audio:
+        return None
+    if not budget.allow(request.client.host if request.client else "", time.time()):
+        raise HTTPException(429, "too many recordings; try again later")
+    return await sarvam.transcribe(audio, mime, keyterms)
 
 
 def check_answer(answer: dict, value) -> bool:
@@ -81,6 +89,7 @@ def healthz():
 
 @app.post("/score/reading")
 async def reading(
+    request: Request,
     item_id: str = Form(),
     file: UploadFile = File(),
     word_index: int | None = Form(None),
@@ -95,18 +104,18 @@ async def reading(
     if not line:
         raise HTTPException(422, "nothing to read at that position")
     # a test must not nudge recognition towards the printed words
-    heard = await recognise(file, line.get("keyterms") if mode == "practice" else None)
+    heard = await recognise(request, file, line.get("keyterms") if mode == "practice" else None)
     result = score_reading(line["ref_text"], heard) if heard else {"status": "NO_SPEECH"}
     return respond(item_id, started, result)
 
 
 @app.post("/score/numeracy")
-async def numeracy(item_id: str = Form(), file: UploadFile = File()):
+async def numeracy(request: Request, item_id: str = Form(), file: UploadFile = File()):
     started = time.perf_counter()
     item = NUMERACY.get(item_id)
     if not item:
         raise HTTPException(404, "unknown item")
-    heard = await recognise(file)  # never bias recognition towards the expected answer
+    heard = await recognise(request, file)  # never bias recognition towards the expected answer
     text = (heard or {}).get("transcript", "").strip()
     if not text:
         return respond(item_id, started, {"status": "NO_SPEECH"})

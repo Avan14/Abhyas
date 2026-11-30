@@ -1,0 +1,9 @@
+# Send only what the Dockerfile copies, and never a secret.
+*
+!content
+!backend/*.py
+!backend/requirements.txt
+!frontend
+frontend/node_modules
+frontend/dist
+**/.env

@@ -2,7 +2,9 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+import main
 import sarvam
+from limits import Budget
 from main import app
 
 client = TestClient(app)
@@ -152,3 +154,25 @@ def test_spoken_weekday_is_parsed(sarvam_says):
     sarvam_says({"transcript": "बृहस्पतिवार"})
     r = post("/score/numeracy", item_id="N-CAL-01").json()
     assert (r["status"], r["value"], r["is_correct"]) == ("HEARD", "गुरुवार", True)
+
+
+@pytest.mark.parametrize("path, item", [("/score/reading", "R-S-02"), ("/score/numeracy", "N-W-01")])
+def test_over_the_allowance_nothing_more_is_sent_upstream(sarvam_says, monkeypatch, path, item):
+    sent = sarvam_says({"transcript": "पचास"})
+    monkeypatch.setattr(main, "budget", Budget(per_minute=1, per_day=10))
+    assert post(path, item_id=item).status_code == 200
+    assert post(path, item_id=item).status_code == 429
+    assert len(sent) == 1
+
+
+def test_requests_that_reach_no_upstream_cost_nothing(sarvam_says, monkeypatch):
+    sarvam_says({"transcript": "पचास"})
+    monkeypatch.setattr(main, "budget", Budget(per_minute=1, per_day=1))
+    client.post("/score/numeracy", data={"item_id": "N-W-01"}, files={"file": ("a.webm", b"", "audio/webm")})
+    post("/score/numeracy", item_id="nope")
+    assert post("/score/numeracy", item_id="N-W-01").status_code == 200
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_api_explorer_is_not_published(path):
+    assert client.get(path).status_code == 404

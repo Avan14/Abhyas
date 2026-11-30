@@ -53,6 +53,26 @@ npm run dev                       # http://localhost:5173, proxies /score to :80
 For a single deployable service, run `npm run build` in `frontend/`; the server then serves the app from the same
 address. A phone needs **HTTPS**: browsers block the microphone and local profiles on plain HTTP.
 
+## Deploy
+
+The [Dockerfile](Dockerfile) builds the app and serves it from the scoring server on `$PORT`, for any host that runs
+containers over HTTPS. Set these in the host's secret settings, never in the repository:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SARVAM_KEY` | — | Speech recognition |
+| `ASR_PER_MINUTE` | 40 | Recordings accepted from one address each minute |
+| `ASR_PER_DAY` | 2000 | Recordings accepted from everyone each day: the spending cap |
+
+Use `/healthz` as the health check. Run one instance: the limits are counted in memory and reset on restart. Beyond a
+limit, the app falls back to volunteer scoring and tap answers. Voice clips go into the image only if
+`frontend/public/audio/` holds them when it is built.
+
+```sh
+docker build -t abhyas .
+docker run -p 8000:8000 --env-file .env abhyas
+```
+
 ## Voice prompts
 
 ```sh
@@ -96,4 +116,4 @@ outside this repository, and delete it once labelling is done.
 - Android browsers cannot recognise speech offline, so offline reading is scored by the volunteer.
 - The readiness card shows practice results, not predicted marks.
 - Scoring thresholds are untuned, and the Hindi content needs review by a fluent speaker.
-- The scoring endpoints have no authentication or rate limit. Add both before sharing a public address widely.
+- The scoring endpoints need no login. The recording limits bound the cost of misuse; they do not prevent it.
