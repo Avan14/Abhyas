@@ -64,3 +64,18 @@ def test_labelling_keeps_finished_rows_when_a_later_call_fails_and_never_overwri
     assert "आम,CORRECT" in out.read_text(encoding="utf-8-sig")
     with pytest.raises(FileExistsError):
         asyncio.run(label(manifest, out, True))
+
+
+def test_a_story_sentence_can_be_labelled(tmp_path, monkeypatch):
+    (tmp_path / "a.webm").write_bytes(b"x")
+    manifest = tmp_path / "m.csv"
+    lines = ["audio,item_id,word_index,sentence_index,speaker,group", "a.webm,R-P-01,,1,s1,mp"]
+    manifest.write_text("\n".join(lines), encoding="utf-8")
+
+    async def transcribe(audio, mime, keyterms=None):
+        return {"transcript": "वह सब्ज़ी बेचती है"}
+
+    monkeypatch.setattr(sarvam, "transcribe", transcribe)
+    out = tmp_path / "labels.csv"
+    asyncio.run(label(manifest, out, True))
+    assert out.read_text(encoding="utf-8-sig").count("CORRECT") == 4

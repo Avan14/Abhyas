@@ -43,3 +43,12 @@ def test_audio_the_browser_cannot_play_is_not_saved(tts, tmp_path):
     with pytest.raises(SystemExit):
         build_audio.build({"a": "आम"}, tmp_path)
     assert not (tmp_path / "a.opus").exists()
+
+
+def test_letter_and_story_clips_match_what_the_app_plays():
+    clips = build_audio.clips(BANK)
+    assert clips["R-L-01-t1"] == "म को छूइए।"
+    assert clips["R-P-01-s1"] == "वह सब्ज़ी बेचती है।"
+    assert clips["R-P-01-s1-w1"] == "सब्ज़ी"
+    assert clips["R-P-01-q"] == "सुनीता क्या बेचती है?"
+    assert clips["N-CAL-01"].startswith("25 मई")

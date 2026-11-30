@@ -4,6 +4,7 @@ import json
 import logging
 import time
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
@@ -57,6 +58,16 @@ def check_answer(answer: dict, value) -> bool:
     return value == answer["value"]
 
 
+def line_of(item: dict, word_index: int | None, sentence_index: int | None) -> dict | None:
+    """The one line to be read aloud, as {ref_text, keyterms}; None when there is no such line."""
+    if item["level"] == "sentence":
+        return item
+    key, index = {"word": ("words", word_index), "story": ("sentences", sentence_index)}.get(item["level"], (None, None))
+    if index is None or not 0 <= index < len(item[key]):
+        return None
+    return {"ref_text": item[key][index]["text"] if key == "words" else item[key][index]}
+
+
 def respond(item_id: str, started: float, result: dict) -> dict:
     ms = round((time.perf_counter() - started) * 1000)
     log.info("scored item=%s status=%s ms=%d", item_id, result["status"], ms)
@@ -69,19 +80,23 @@ def healthz():
 
 
 @app.post("/score/reading")
-async def reading(item_id: str = Form(), file: UploadFile = File(), word_index: int | None = Form(None)):
+async def reading(
+    item_id: str = Form(),
+    file: UploadFile = File(),
+    word_index: int | None = Form(None),
+    sentence_index: int | None = Form(None),
+    mode: Literal["practice", "mock"] = Form("practice"),
+):
     started = time.perf_counter()
     item = READING.get(item_id)
     if not item:
         raise HTTPException(404, "unknown item")
-    if item["level"] == "word":
-        if word_index is None or not 0 <= word_index < len(item["words"]):
-            raise HTTPException(422, "word_index out of range")
-        text = item["words"][word_index]["text"]
-    else:
-        text = item["ref_text"]
-    heard = await recognise(file, item.get("keyterms"))
-    result = score_reading(text, heard) if heard else {"status": "NO_SPEECH"}
+    line = line_of(item, word_index, sentence_index)
+    if not line:
+        raise HTTPException(422, "nothing to read at that position")
+    # a test must not nudge recognition towards the printed words
+    heard = await recognise(file, line.get("keyterms") if mode == "practice" else None)
+    result = score_reading(line["ref_text"], heard) if heard else {"status": "NO_SPEECH"}
     return respond(item_id, started, result)
 
 

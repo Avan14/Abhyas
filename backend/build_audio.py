@@ -22,14 +22,27 @@ VOICE = {"model": "bulbul:v3", "speaker": "priya", "language_code": "hi-IN", "pa
 def clips(bank: dict) -> dict[str, str]:
     out = {f"p-{key}": text for key, text in bank["phrases"].items()}
     for item in bank["reading"]:
-        if item["level"] == "word":
-            out |= {f"{item['id']}-w{i}": word["text"] for i, word in enumerate(item["words"])}
-            continue
-        out[item["id"]] = item["ref_text"]
-        out |= {f"{item['id']}-w{i}": word for i, word in enumerate(split_words(item["ref_text"]))}
-        out[f"{item['id']}-q"] = f"{item['comprehension']['statement']} {bank['phrases']['true_or_false']}"
+        name = item["id"]
+        match item["level"]:
+            case "letter":
+                ask = bank["phrases"]["touch_letter"]
+                out |= {f"{name}-t{i}": f"{letter} {ask}" for i, letter in enumerate(item["letters"])}
+            case "word":
+                out |= {f"{name}-w{i}": word["text"] for i, word in enumerate(item["words"])}
+            case "sentence":
+                out |= sentence_clips(name, item["ref_text"])
+                out[f"{name}-q"] = f"{item['comprehension']['statement']} {bank['phrases']['true_or_false']}"
+            case "story":
+                for i, sentence in enumerate(item["sentences"]):
+                    out |= sentence_clips(f"{name}-s{i}", sentence)
+                out[f"{name}-q"] = item["question"]["text"]
     out |= {item["id"]: item["prompt_text"] for item in bank["numeracy"]}
     return out
+
+
+def sentence_clips(name: str, text: str) -> dict[str, str]:
+    """The whole sentence, and each word for tap-to-hear."""
+    return {name: text} | {f"{name}-w{i}": word for i, word in enumerate(split_words(text))}
 
 
 def render(text: str, key: str) -> bytes:

@@ -1,8 +1,8 @@
 """Measure how often the app tells a reader they were wrong when they were right.
 
   python evaluate.py label recordings.csv labels.csv [--no-keyterms]
-      recordings.csv columns: audio,item_id,word_index,speaker,group
-      (audio is a path relative to the CSV; word_index only for word sets)
+      recordings.csv columns: audio,item_id,word_index,sentence_index,speaker,group
+      (audio is a path relative to the CSV; word_index only for word sets, sentence_index only for stories)
   Two raters then fill rater1 and rater2 in labels.csv: 1 = read correctly, 0 = not.
   python evaluate.py report labels.csv
 """
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import sarvam
-from main import READING
+from main import READING, line_of
 from reading import CLOSE, CORRECT, MISSED, score_reading, split_words
 
 COLUMNS = ["speaker", "group", "audio", "word_index", "word", "app", "rater1", "rater2"]
@@ -67,9 +67,10 @@ async def label(manifest: Path, out: Path, keyterms: bool) -> None:
             writer = csv.DictWriter(target, COLUMNS)
             writer.writeheader()
             for clip in csv.DictReader(source):
-                item = READING[clip["item_id"]]
-                if "words" in item:
-                    item = {"ref_text": item["words"][int(clip["word_index"])]["text"]}
+                at = (int(clip[c]) if clip.get(c) else None for c in ("word_index", "sentence_index"))
+                item = line_of(READING[clip["item_id"]], *at)
+                if not item:
+                    raise SystemExit(f"nothing to read for {clip}")
                 path = manifest.parent / clip["audio"]
                 mime = (mimetypes.guess_type(path)[0] or "audio/webm").replace("video/", "audio/")
                 asr = await sarvam.transcribe(path.read_bytes(), mime, item.get("keyterms") if keyterms else None)

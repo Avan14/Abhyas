@@ -121,3 +121,34 @@ def test_upload_without_a_declared_length_is_rejected():
         headers={"content-type": "multipart/form-data; boundary=b"},
     )
     assert r.status_code == 411
+
+
+def test_one_sentence_of_a_story_is_scored(sarvam_says):
+    sarvam_says({"transcript": "वह सब्ज़ी बेचती है"})
+    r = post("/score/reading", item_id="R-P-01", sentence_index=1).json()
+    assert (r["status"], r["correct"], len(r["words"])) == ("SCORED", 4, 4)
+
+
+@pytest.mark.parametrize("data", [{}, {"sentence_index": -1}, {"sentence_index": 99}, {"word_index": 0}])
+def test_story_needs_a_valid_sentence_index(data):
+    assert post("/score/reading", item_id="R-P-01", **data).status_code == 422
+
+
+def test_letters_are_tapped_not_spoken():
+    assert post("/score/reading", item_id="R-L-01", word_index=0).status_code == 422
+
+
+def test_mock_test_sends_no_keyterms(sarvam_says):
+    sent = sarvam_says({"transcript": "मच्छर के काटने से मलेरिया होता है"})
+    assert post("/score/reading", item_id="R-S-02", mode="mock").status_code == 200
+    assert b"keyterms" not in sent[0].content
+
+
+def test_unknown_mode_is_rejected():
+    assert post("/score/reading", item_id="R-S-02", mode="easy").status_code == 422
+
+
+def test_spoken_weekday_is_parsed(sarvam_says):
+    sarvam_says({"transcript": "बृहस्पतिवार"})
+    r = post("/score/numeracy", item_id="N-CAL-01").json()
+    assert (r["status"], r["value"], r["is_correct"]) == ("HEARD", "गुरुवार", True)

@@ -6,6 +6,11 @@
     "read_word": "यह शब्द पढ़िए।",
     "read_sentence": "यह वाक्य पढ़िए। बटन दबाकर बोलिए।",
     "no_speech": "आवाज़ नहीं आई, फिर से बोलिए।",
+    "write_word": "सुनिए और कागज़ पर लिखिए।",
+    "read_story": "कहानी पढ़िए। एक बार में एक वाक्य।",
+    "test_start": "यह अभ्यास परीक्षा है। आराम से कीजिए।",
+    "saved": "ठीक है।",
+    "touch_letter": "को छूइए।",
     "true_or_false": "सही या गलत?",
     "say_again": "ठीक है, फिर से बोलिए।",
     "pick_answer": "सही जवाब को छूइए।",
@@ -16,6 +21,34 @@
     "done": "आज का अभ्यास पूरा हुआ। शाबाश!"
   },
   "reading": [
+    { "id": "R-L-01", "level": "letter", "flnat_task": "circle_letter", "primer_lesson": 1, "letters": ["क", "म", "र", "स", "ल"] },
+    { "id": "R-L-02", "level": "letter", "flnat_task": "circle_letter", "primer_lesson": 1, "letters": ["न", "प", "ब", "त", "ह"] },
+    {
+      "id": "R-P-01", "level": "story", "flnat_task": "paragraph", "primer_lesson": 4, "picture": "🚌",
+      "sentences": [
+        "सुनीता रोज़ बस से बाज़ार जाती है।",
+        "वह सब्ज़ी बेचती है।",
+        "आज टमाटर बीस रुपये किलो बिके।",
+        "शाम को वह बेटी के साथ पढ़ती है।"
+      ],
+      "question": {
+        "text": "सुनीता क्या बेचती है?", "answer": 0,
+        "choices": [{ "text": "सब्ज़ी", "picture": "🥬" }, { "text": "किताब", "picture": "📚" }, { "text": "कपड़े", "picture": "👕" }]
+      }
+    },
+    {
+      "id": "R-P-02", "level": "story", "flnat_task": "paragraph", "primer_lesson": 2, "picture": "🐄",
+      "sentences": [
+        "रमेश गाँव में रहता है।",
+        "उसके पास एक गाय है।",
+        "वह रोज़ सुबह दूध बेचता है।",
+        "इस पैसे से घर का खर्च चलता है।"
+      ],
+      "question": {
+        "text": "रमेश रोज़ क्या बेचता है?", "answer": 1,
+        "choices": [{ "text": "सब्ज़ी", "picture": "🥬" }, { "text": "दूध", "picture": "🥛" }, { "text": "किताब", "picture": "📚" }]
+      }
+    },
     {
       "id": "R-W-01", "level": "word", "flnat_task": "picture_word", "primer_lesson": 1,
       "words": [
@@ -173,7 +206,7 @@
     {
       "id": "N-T-01", "flnat_task": "clock", "primer_lesson": 5, "aser_level": "numbers_11_99",
       "prompt_text": "घड़ी में कितने बजे हैं?",
-      "picture": "🕞",
+      "clock": "3:30",
       "answer": { "type": "time", "value": "3:30" }, "choices": ["3:00", "3:30", "6:15", "9:30"]
     },
     {
@@ -181,6 +214,48 @@
       "prompt_text": "बस 14:00 बजे चलती है। दोपहर के कितने बजे?",
       "picture": "🚌 14:00",
       "answer": { "type": "time", "value": "2:00" }, "choices": ["1:00", "2:00", "4:00", "12:00"]
+    },
+    {
+      "id": "N-T-03", "flnat_task": "clock", "primer_lesson": 5, "aser_level": "numbers_11_99",
+      "prompt_text": "घड़ी में कितने बजे हैं?",
+      "clock": "7:00",
+      "answer": { "type": "time", "value": "7:00" }, "choices": ["5:00", "7:00", "12:35", "8:00"]
+    },
+    {
+      "id": "N-T-04", "flnat_task": "clock", "primer_lesson": 5, "aser_level": "numbers_11_99",
+      "prompt_text": "घड़ी में कितने बजे हैं?",
+      "clock": "9:15",
+      "answer": { "type": "time", "value": "9:15" }, "choices": ["3:45", "9:15", "9:30", "10:15"]
+    },
+    {
+      "id": "N-T-05", "flnat_task": "clock", "primer_lesson": 5, "aser_level": "numbers_11_99",
+      "prompt_text": "घड़ी में कितने बजे हैं?",
+      "clock": "4:45",
+      "answer": { "type": "time", "value": "4:45" }, "choices": ["4:45", "5:45", "9:20", "4:15"]
+    },
+    {
+      "id": "N-CAL-01", "flnat_task": "calendar", "primer_lesson": 6, "aser_level": "numbers_11_99",
+      "prompt_text": "25 मई को कौन सा दिन है?",
+      "calendar": "2023-05",
+      "answer": { "type": "weekday", "value": "गुरुवार" }, "choices": ["मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार"]
+    },
+    {
+      "id": "N-CAL-02", "flnat_task": "calendar", "primer_lesson": 6, "aser_level": "numbers_11_99",
+      "prompt_text": "मई में कितने सोमवार हैं?",
+      "calendar": "2023-05",
+      "answer": { "type": "number", "value": 5 }, "choices": [3, 4, 5, 6]
+    },
+    {
+      "id": "N-CAL-03", "flnat_task": "calendar", "primer_lesson": 6, "aser_level": "numbers_11_99",
+      "prompt_text": "मई का आखिरी दिन कौन सी तारीख है?",
+      "calendar": "2023-05",
+      "answer": { "type": "number", "value": 31 }, "choices": [28, 29, 30, 31]
+    },
+    {
+      "id": "N-CAL-04", "flnat_task": "calendar", "primer_lesson": 6, "aser_level": "numbers_11_99",
+      "prompt_text": "पहली मई को कौन सा दिन है?",
+      "calendar": "2023-05",
+      "answer": { "type": "weekday", "value": "सोमवार" }, "choices": ["रविवार", "सोमवार", "मंगलवार", "शनिवार"]
     }
   ]
 }
