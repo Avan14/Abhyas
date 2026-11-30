@@ -1,4 +1,6 @@
 // Everything the app remembers stays on this phone: names, symbols and scores. Never audio.
+import { LEVEL, SECTION, STATE } from './labels.js'
+
 // shortcut: localStorage holds thousands of attempts; move to IndexedDB when scores sync to a server.
 const KEY = 'abhyas.v1'
 export const MAX_LEARNERS = 6
@@ -38,6 +40,57 @@ export const addAttempt = (db, id, attempt) => ({
   learners: db.learners.map((l) =>
     l.id === id ? { ...l, attempts: [...l.attempts, { ...attempt, at: Date.now() }] } : l),
 })
+
+export const setNumerals = (db, id, numerals) => ({
+  ...db,
+  learners: db.learners.map((l) => (l.id === id ? { ...l, numerals } : l)),
+})
+
+export const numerals = (value, preference) =>
+  preference === 'deva' ? String(value).replace(/\d/g, (d) => '०१२३४५६७८९'[d]) : String(value)
+
+// A calendar day on this phone's clock, as YYYY-MM-DD.
+const dayKey = (time) => {
+  const d = new Date(time)
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+}
+
+export const practiceDays = (attempts) => [...new Set(attempts.map((a) => dayKey(a.at)))].sort()
+
+// The last seven days, oldest first, for the row of diyas. A missed day only stays unlit.
+export function week(attempts, now = Date.now()) {
+  const practised = new Set(practiceDays(attempts))
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(now)
+    date.setDate(date.getDate() - (6 - i))
+    const key = dayKey(date)
+    return { key, label: date.toLocaleDateString('hi-IN', { weekday: 'narrow' }), lit: practised.has(key) }
+  })
+}
+
+export function dailyScores(attempts, section, limit = 7) {
+  const own = attempts.filter((a) => a.section === section)
+  return practiceDays(own).slice(-limit).map((day) => {
+    const that = own.filter((a) => dayKey(a.at) === day)
+    return { day, pct: Math.round((100 * that.reduce((sum, a) => sum + a.correct / a.total, 0)) / that.length) }
+  })
+}
+
+// Text a volunteer may send on. No name leaves the phone, and nothing at all for under-18s.
+export function shareText(learner, passMark) {
+  if (learner.ageBand !== '18+') return null
+  const r = readiness(learner.attempts, passMark)
+  const line = (name) => `${SECTION[name]}: ${STATE[r[name].state]}${r[name].pct === null ? '' : ` (${r[name].pct}%)`}`
+  return [
+    `अभ्यास — FLNAT तैयारी ${learner.symbol}`,
+    line('reading'),
+    `पढ़ने का स्तर: ${LEVEL[r.level]}`,
+    line('numeracy'),
+    'लिखना: कागज़ पर अभ्यास करें',
+    `अभ्यास के दिन: ${practiceDays(learner.attempts).length}`,
+    `पास का निशान ${passMark}% — यह अभ्यास का संकेत है, FLNAT के अंक नहीं।`,
+  ].join('\n')
+}
 
 export function pickNext(items, attempts) {
   const lastTried = (item) => Math.max(0, ...attempts.filter((a) => a.itemId === item.id).map((a) => a.at))

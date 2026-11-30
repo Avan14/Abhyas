@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { MAX_LEARNERS, addAttempt, addLearner, load, pickNext, readiness, removeLearner, save } from './store.js'
+import {
+  MAX_LEARNERS, addAttempt, addLearner, dailyScores, load, numerals, pickNext, practiceDays, readiness, removeLearner,
+  save, setNumerals, shareText, week,
+} from './store.js'
 
 const memory = (initial = {}) => ({
   data: { ...initial },
@@ -80,4 +83,54 @@ test('numeracy lists the item types whose latest try was right', () => {
     attempt('numeracy', 1, 1, { task: 'word_problem' }),
   ]
   assert.deepEqual(readiness(attempts, 33).mastered, ['word_problem'])
+})
+
+const on = (day, hour = 10) => new Date(2026, 10, day, hour).getTime() // November 2026, local time
+
+test('practice days are counted once each, by local date', () => {
+  const attempts = [{ at: on(28, 9) }, { at: on(28, 23) }, { at: on(30, 0) }]
+  assert.deepEqual(practiceDays(attempts), ['2026-11-28', '2026-11-30'])
+})
+
+test('the diya week ends today and lights only practised days', () => {
+  const days = week([{ at: on(28) }, { at: on(30) }, { at: on(1) }], on(30, 18))
+  assert.equal(days.length, 7)
+  assert.deepEqual(days.map((d) => d.lit), [false, false, false, false, true, false, true])
+  assert.equal(days.at(-1).key, '2026-11-30')
+  assert.ok(days.every((d) => d.label))
+})
+
+test('daily scores average one section per practice day, newest last', () => {
+  const attempts = [
+    { section: 'reading', correct: 1, total: 2, at: on(27) },
+    { section: 'reading', correct: 1, total: 1, at: on(28) },
+    { section: 'reading', correct: 0, total: 1, at: on(28) },
+    { section: 'numeracy', correct: 1, total: 1, at: on(29) },
+    { section: 'reading', correct: 3, total: 4, at: on(30) },
+  ]
+  assert.deepEqual(dailyScores(attempts, 'reading'), [
+    { day: '2026-11-27', pct: 50 }, { day: '2026-11-28', pct: 50 }, { day: '2026-11-30', pct: 75 },
+  ])
+  assert.deepEqual(dailyScores(attempts, 'reading', 2).map((d) => d.day), ['2026-11-28', '2026-11-30'])
+})
+
+test('Devanagari numerals are a per-learner choice', () => {
+  assert.equal(numerals('₹450 में 5', 'deva'), '₹४५० में ५')
+  assert.equal(numerals(450, undefined), '450')
+  const added = addLearner(load(memory()), kamla)
+  assert.equal(setNumerals(added.db, added.id, 'deva').learners[0].numerals, 'deva')
+})
+
+test('the shared report carries scores but never the name', () => {
+  const learner = {
+    name: 'कमला', symbol: '🥭', ageBand: '18+',
+    attempts: [1, 2, 3].map(() => ({ section: 'reading', task: 'sentence', correct: 6, total: 7, passed: true, at: on(30) })),
+  }
+  const text = shareText(learner, 33)
+  assert.ok(text.includes('🥭') && text.includes('86%') && text.includes('वाक्य'))
+  assert.ok(!text.includes('कमला'))
+})
+
+test('nothing is shared about a learner under 18', () => {
+  assert.equal(shareText({ name: 'x', symbol: '🥭', ageBand: '15-17', attempts: [] }, 33), null)
 })
