@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "phrases": {
+    "notice": "यह एक कंप्यूटर है। कोई इंसान आपकी आवाज़ नहीं सुनता, और आवाज़ सेव नहीं होती।",
+    "greeting": "नमस्ते। आज पाँच मिनट अभ्यास करें?",
+    "read_word": "यह शब्द पढ़िए।",
+    "read_sentence": "यह वाक्य पढ़िए। बटन दबाकर बोलिए।",
+    "listening": "सुन रहे हैं।",
+    "well_done": "बहुत बढ़िया!",
+    "tap_amber": "पीले शब्द को छूकर सुनिए।",
+    "no_speech": "आवाज़ नहीं आई, फिर से बोलिए।",
+    "true_or_false": "सही या गलत?",
+    "confirm": "क्या यह सही सुना?",
+    "say_again": "ठीक है, फिर से बोलिए।",
+    "pick_answer": "सही जवाब को छूइए।",
+    "correct": "सही जवाब।",
+    "try_next": "कोई बात नहीं। हिसाब देखिए।",
+    "read_number": "अब यह संख्या पढ़िए।",
+    "done": "आज का अभ्यास पूरा हुआ। शाबाश!"
+  },
+  "reading": [
+    {
+      "id": "R-W-01", "level": "word", "flnat_task": "picture_word", "primer_lesson": 1,
+      "words": [
+        { "text": "आम", "picture": "🥭" },
+        { "text": "केला", "picture": "🍌" },
+        { "text": "कंघी", "picture": "🪮" },
+        { "text": "रेडियो", "picture": "📻" },
+        { "text": "सेब", "picture": "🍎" }
+      ]
+    },
+    {
+      "id": "R-W-02", "level": "word", "flnat_task": "picture_word", "primer_lesson": 1,
+      "words": [
+        { "text": "लड़का", "picture": "👦" },
+        { "text": "लड़की", "picture": "👧" },
+        { "text": "पेड़", "picture": "🌳" },
+        { "text": "कुत्ता", "picture": "🐕" },
+        { "text": "हथौड़ा", "picture": "🔨" }
+      ]
+    },
+    {
+      "id": "R-W-03", "level": "word", "flnat_task": "functional_words", "primer_lesson": 1,
+      "words": [
+        { "text": "नाम", "picture": "📛" },
+        { "text": "गाँव", "picture": "🏘️" },
+        { "text": "बस", "picture": "🚌" },
+        { "text": "दवा", "picture": "💊" },
+        { "text": "पानी", "picture": "💧" }
+      ]
+    },
+    {
+      "id": "R-S-01", "level": "sentence", "flnat_task": "sentence_halves", "primer_lesson": 4,
+      "ref_text": "होली रंगों का त्योहार है।", "picture": "🎨",
+      "comprehension": { "statement": "होली में रंग खेलते हैं।", "answer": true }
+    },
+    {
+      "id": "R-S-02", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 5,
+      "ref_text": "मच्छर के काटने से मलेरिया होता है।", "picture": "🦟", "keyterms": ["मलेरिया"],
+      "comprehension": { "statement": "मलेरिया पानी पीने से होता है।", "answer": false }
+    },
+    {
+      "id": "R-S-03", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 7,
+      "ref_text": "मनरेगा में काम करने वालों को जॉब कार्ड मिलता है।", "picture": "👷‍♀️", "keyterms": ["मनरेगा", "जॉब", "कार्ड"],
+      "comprehension": { "statement": "मनरेगा के मज़दूर को जॉब कार्ड मिलता है।", "answer": true }
+    },
+    {
+      "id": "R-S-04", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 6,
+      "ref_text": "वोट डालने पर उँगली पर स्याही लगती है।", "picture": "🗳️", "keyterms": ["स्याही"],
+      "comprehension": { "statement": "वोट डालने पर पैर पर स्याही लगती है।", "answer": false }
+    },
+    {
+      "id": "R-S-05", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 6,
+      "ref_text": "वोट देना हमारा अधिकार है।", "picture": "🗳️",
+      "comprehension": { "statement": "हमें वोट देने का अधिकार नहीं है।", "answer": false }
+    },
+    {
+      "id": "R-S-06", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 4,
+      "ref_text": "बादलों से बारिश हो रही है।", "picture": "🌧️",
+      "comprehension": { "statement": "आसमान से पानी गिर रहा है।", "answer": true }
+    },
+    {
+      "id": "R-S-07", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 3,
+      "ref_text": "मेज़ पर जग रखा है।", "picture": "🫗",
+      "comprehension": { "statement": "जग मेज़ के नीचे रखा है।", "answer": false }
+    },
+    {
+      "id": "R-S-08", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 7,
+      "ref_text": "चेक केवल तीन महीने तक मान्य रहता है।", "picture": "🏦", "keyterms": ["चेक", "मान्य"],
+      "comprehension": { "statement": "चेक एक साल तक चलता है।", "answer": false }
+    },
+    {
+      "id": "R-S-09", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 7,
+      "ref_text": "अपना ओटीपी या पिन किसी को न बताएँ।", "picture": "🔒", "keyterms": ["ओटीपी", "पिन"],
+      "comprehension": { "statement": "बैंक वाले को ओटीपी बता सकते हैं।", "answer": false }
+    }
+  ],
+  "numeracy": [
+    {
+      "id": "N-W-01", "flnat_task": "word_problem", "primer_lesson": 2, "aser_level": "subtraction",
+      "prompt_text": "कुर्सी 450 रुपये की है। आपने सौ-सौ के पाँच नोट दिए। कितने रुपये वापस मिलेंगे?",
+      "picture": "🪑 ₹450", "notes": [100, 100, 100, 100, 100],
+      "answer": { "type": "amount", "value": 50 }, "choices": [40, 50, 150, 550],
+      "bridge": { "text": "500 − 450 = 50", "number": 50 }
+    },
+    {
+      "id": "N-W-02", "flnat_task": "word_problem", "primer_lesson": 2, "aser_level": "subtraction",
+      "prompt_text": "प्याज़ 40 रुपये किलो है। आपने 2 किलो लिया और 100 का नोट दिया। कितने रुपये वापस मिलेंगे?",
+      "picture": "🧅 ₹40", "notes": [100],
+      "answer": { "type": "amount", "value": 20 }, "choices": [20, 40, 60, 80],
+      "bridge": { "text": "40 × 2 = 80,  100 − 80 = 20", "number": 20 }
+    },
+    {
+      "id": "N-W-03", "flnat_task": "word_problem", "primer_lesson": 5, "aser_level": "division",
+      "prompt_text": "चीनी 40 रुपये किलो है। डेढ़ किलो कितने की होगी?",
+      "picture": "🍚 ₹40",
+      "answer": { "type": "amount", "value": 60 }, "choices": [50, 60, 80, 140],
+      "bridge": { "text": "40 + 20 = 60", "number": 60 }
+    },
+    {
+      "id": "N-W-04", "flnat_task": "word_problem", "primer_lesson": 5, "aser_level": "division",
+      "prompt_text": "शीशी में 100 मिलीलीटर दवा है। रोज़ 10 मिलीलीटर लेनी है। कितने दिन चलेगी?",
+      "picture": "🧴 100 ml",
+      "answer": { "type": "number", "value": 10 }, "choices": [10, 90, 100, 110],
+      "bridge": { "text": "100 ÷ 10 = 10", "number": 10 }
+    },
+    {
+      "id": "N-W-05", "flnat_task": "word_problem", "primer_lesson": 4, "aser_level": "subtraction",
+      "prompt_text": "495 किलो चावल में से 292 किलो बिक गया। कितना बचा?",
+      "picture": "🌾 495 kg",
+      "answer": { "type": "number", "value": 203 }, "choices": [103, 203, 213, 787],
+      "bridge": { "text": "495 − 292 = 203", "number": 203 }
+    },
+    {
+      "id": "N-C-01", "flnat_task": "count_match", "primer_lesson": 1, "aser_level": "numbers_1_9",
+      "prompt_text": "तस्वीर में कितने आम हैं?",
+      "picture": "🥭🥭🥭🥭🥭🥭🥭",
+      "answer": { "type": "number", "value": 7 }, "choices": [5, 6, 7, 8]
+    },
+    {
+      "id": "N-S-01", "flnat_task": "number_series", "primer_lesson": 2, "aser_level": "numbers_11_99",
+      "prompt_text": "दस, बीस, तीस। आगे क्या आएगा?",
+      "picture": "10, 20, 30, …",
+      "answer": { "type": "number", "value": 40 }, "choices": [31, 40, 50, 60]
+    },
+    {
+      "id": "N-P-01", "flnat_task": "price", "primer_lesson": 2, "aser_level": "numbers_11_99",
+      "prompt_text": "पेन की कीमत बोलिए।",
+      "picture": "🖊️ ₹15",
+      "answer": { "type": "amount", "value": 15 }, "choices": [5, 15, 50, 150]
+    },
+    {
+      "id": "N-O-01", "flnat_task": "operation", "primer_lesson": 3, "aser_level": "subtraction",
+      "prompt_text": "घटाकर बताइए।",
+      "picture": "73 − 26 = ?",
+      "answer": { "type": "number", "value": 47 }, "choices": [47, 53, 57, 99]
+    },
+    {
+      "id": "N-O-02", "flnat_task": "operation", "primer_lesson": 5, "aser_level": "division",
+      "prompt_text": "भाग देकर बताइए।",
+      "picture": "84 ÷ 6 = ?",
+      "answer": { "type": "number", "value": 14 }, "choices": [12, 14, 16, 78]
+    },
+    {
+      "id": "N-U-01", "flnat_task": "units", "primer_lesson": 4, "aser_level": "numbers_11_99",
+      "prompt_text": "एक किलो में कितने ग्राम होते हैं?",
+      "picture": "⚖️ 1 kg",
+      "answer": { "type": "number", "value": 1000 }, "choices": [10, 100, 500, 1000]
+    },
+    {
+      "id": "N-U-02", "flnat_task": "units", "primer_lesson": 5, "aser_level": "numbers_11_99",
+      "prompt_text": "एक दिन में कितने घंटे होते हैं?",
+      "picture": "☀️🌙",
+      "answer": { "type": "number", "value": 24 }, "choices": [7, 12, 24, 60]
+    },
+    {
+      "id": "N-T-01", "flnat_task": "clock", "primer_lesson": 5, "aser_level": "numbers_11_99",
+      "prompt_text": "घड़ी में कितने बजे हैं?",
+      "picture": "🕞",
+      "answer": { "type": "time", "value": "3:30" }, "choices": ["3:00", "3:30", "6:15", "9:30"]
+    },
+    {
+      "id": "N-T-02", "flnat_task": "clock_24h", "primer_lesson": 6, "aser_level": "numbers_11_99",
+      "prompt_text": "बस 14:00 बजे चलती है। दोपहर के कितने बजे?",
+      "picture": "🚌 14:00",
+      "answer": { "type": "time", "value": "2:00" }, "choices": ["1:00", "2:00", "4:00", "12:00"]
+    }
+  ]
+}
