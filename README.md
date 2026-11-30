@@ -1,0 +1,79 @@
+# Abhyas
+
+A ten-minute Hindi reading and numeracy practice session for adult ULLAS learners, run on a volunteer teacher's
+Android phone. The learner reads words and a sentence aloud, sees each word marked green or amber (never red), answers
+a tick-or-cross question, and solves a spoken money problem that is read back for confirmation. The volunteer gets a
+section-by-section FLNAT practice card.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `content/items.json` | Item bank and spoken phrases, shared by the app and the server |
+| `backend/` | FastAPI scoring service: Sarvam `saaras:v4`, Hindi aligner, number and time parsers |
+| `frontend/` | React PWA (Vite) |
+
+## Run it
+
+Needs Python 3.13, Node 22 and a [Sarvam](https://www.sarvam.ai) API key. Without a key the app still runs, with
+volunteer-scored reading and tap answers.
+
+```sh
+# server, from backend/
+python -m venv .venv
+.venv/Scripts/activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+export SARVAM_KEY=...             # PowerShell: $env:SARVAM_KEY = "..."
+uvicorn main:app --port 8000
+
+# app, from frontend/ (second terminal)
+npm install
+npm run dev                       # http://localhost:5173, proxies /score to :8000
+```
+
+For a single deployable service, run `npm run build` in `frontend/`; the server then serves the app from the same
+address. A phone needs **HTTPS**: browsers block the microphone and local profiles on plain HTTP.
+
+## Voice prompts
+
+```sh
+python build_audio.py             # from backend/, then npm run build
+```
+
+Renders every fixed prompt with Bulbul into `frontend/public/audio/hi/`, where the build precaches it for offline use.
+Only new or edited text is rendered again. Until then the app uses the phone's own Hindi voice.
+
+## Test
+
+```sh
+python -m pytest                  # from backend/
+npm test                          # from frontend/
+```
+
+## Measure the false-flag rate
+
+How often the app says a reader was wrong when two human raters say they were right. From `backend/`:
+
+```sh
+python evaluate.py label recordings.csv labels.csv      # add --no-keyterms to compare
+# two raters fill rater1 and rater2 in labels.csv: 1 = read correctly, 0 = not
+python evaluate.py report labels.csv
+```
+
+`recordings.csv` has the columns `audio,item_id,word_index,speaker,group`. Record only consenting adults, keep audio
+outside this repository, and delete it once labelling is done.
+
+## Privacy
+
+- Audio is held in memory, forwarded to Sarvam and dropped. The server never writes or logs it. Check the retention
+  and training settings on the Sarvam account before telling learners their voice is not saved.
+- Names, symbols and scores stay on the phone. There is no login, OTP or sync.
+- Learners aged 15–17 need guardian consent, witnessed by the volunteer.
+
+## Limits
+
+- Reading aloud is the practice method; the FLNAT paper itself is written. Writing is not covered.
+- Android browsers cannot recognise speech offline, so offline reading is scored by the volunteer.
+- The readiness card shows practice results, not predicted marks.
+- Scoring thresholds are untuned, and the Hindi content needs review by a fluent speaker.
+- The scoring endpoints have no authentication or rate limit. Add both before sharing a public address widely.
