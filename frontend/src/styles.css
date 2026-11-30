@@ -1,0 +1,83 @@
+/* Large targets, high contrast, one action at a time. Green and amber only: no red anywhere. */
+:root {
+  --ink: #1c1917;
+  --paper: #fbfaf5;
+  --brand: #14532d;
+  --ok: #bbf7d0;
+  --ok-edge: #15803d;
+  --again: #fde68a;
+  --again-edge: #b45309;
+  font-family: 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+body { margin: 0; }
+main { max-width: 30rem; margin: 0 auto; padding: 1rem; }
+section { display: flex; flex-direction: column; gap: 0.9rem; text-align: center; }
+header { display: flex; align-items: center; gap: 1rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 2rem; color: var(--brand); }
+progress { flex: 1; accent-color: var(--brand); }
+
+button, input { font: inherit; color: inherit; }
+button {
+  min-height: 3.2rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--brand);
+  border-radius: 0.8rem;
+  background: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: wait; }
+:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 2px; }
+.primary { background: var(--brand); color: #fff; font-size: 1.2rem; }
+.speak { align-self: center; }
+.back { align-self: flex-start; border: 0; background: none; }
+.link { border: 0; background: none; text-decoration: underline; font-size: 0.9rem; }
+.note { font-size: 0.9rem; color: #57534e; }
+.warning { background: var(--again); padding: 0.5rem; border-radius: 0.5rem; }
+
+.grid, .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.75rem; }
+.tile { display: flex; flex-direction: column; align-items: center; min-height: 6rem; justify-content: center; }
+.tile[aria-pressed='true'] { background: var(--ok); border-width: 4px; }
+.big { font-size: 3rem; line-height: 1.2; }
+.huge { font-size: 5rem; line-height: 1.2; }
+.picture { font-size: 2.4rem; overflow-wrap: anywhere; }
+.statement { font-size: 1.5rem; }
+
+label { display: flex; flex-direction: column; gap: 0.25rem; text-align: left; }
+input:not([type='radio']) { padding: 0.7rem; border: 2px solid #a8a29e; border-radius: 0.6rem; }
+fieldset { display: flex; gap: 2rem; justify-content: center; border: 1px solid #a8a29e; border-radius: 0.8rem; }
+fieldset label { flex-direction: row; align-items: center; }
+
+.mic-area { display: flex; flex-direction: column; align-items: center; }
+.mic {
+  width: 34vw; height: 34vw; max-width: 11rem; max-height: 11rem; min-width: 8rem; min-height: 8rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--brand); color: #fff;
+  touch-action: none; user-select: none; -webkit-touch-callout: none;
+}
+.mic span:first-child { font-size: 2.6rem; }
+.mic.on { animation: pulse 1s infinite; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 #16a34a99; } to { box-shadow: 0 0 0 1.4rem #16a34a00; } }
+@media (prefers-reduced-motion: reduce) { .mic.on { animation: none; outline: 6px solid #16a34a; } }
+
+.word-card { font-size: 3rem; padding: 0.5rem; border-radius: 0.8rem; border: 3px solid transparent; }
+.sentence { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.sentence button { font-size: 2rem; border: 3px solid transparent; }
+/* Amber is also dashed, so the two states differ without colour. Missed words stay plain. */
+.CORRECT, .sentence button.CORRECT { background: var(--ok); border-color: var(--ok-edge); }
+.CLOSE, .sentence button.CLOSE { background: var(--again); border: 3px dashed var(--again-edge); }
+
+.volunteer, .bridge { display: flex; flex-direction: column; gap: 0.75rem; border-top: 2px dashed #a8a29e; padding-top: 0.75rem; }
+.yes { background: var(--ok); }
+.again { background: var(--again); }
+.notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.notes span, .note-choice { background: #e0e7ff; border: 2px solid #4338ca; border-radius: 0.4rem; padding: 0.4rem 0.8rem; }
+.note-choice { font-size: 2rem; }
+.sum { font-size: 2.2rem; }
+.card { border: 2px solid #a8a29e; border-radius: 0.8rem; padding: 0.75rem; text-align: left; }
+.card.on_track { border-color: var(--ok-edge); background: var(--ok); }
+.card.practise { border-color: var(--again-edge); background: var(--again); }
