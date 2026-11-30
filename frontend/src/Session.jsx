@@ -57,7 +57,8 @@ function Words({ item, onRecord, onNext }) {
     const result = await asr.run(clip, index)
     if (result.status === 'SCORED') {
       setLabel(result.words[0].label)
-      say(result.words[0].label === 'CORRECT' ? 'बहुत बढ़िया!' : `${word.text}। एक बार सुनिए।`)
+      if (result.words[0].label === 'CORRECT') phrase('well_done')
+      else say(word.text, `${item.id}-w${index}`) // let them hear it once more
     } else if (result.status !== 'ASR_UNAVAILABLE') {
       setFails(fails + 1)
       phrase('no_speech')
@@ -259,7 +260,8 @@ function Sum({ item, onRecord, onNext }) {
     if (result.status === 'ASR_UNAVAILABLE') return
     if (result.status !== 'HEARD') return phrase('no_speech') // not heard is not wrong
     setBridgeRead(result.is_correct)
-    say(result.is_correct ? 'शाबाश! आपने संख्या पढ़ ली।' : `यह ${answer} है।`)
+    if (result.is_correct) phrase('number_read')
+    else say(`यह ${answer} है।`)
   }
 
   return (
