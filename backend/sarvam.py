@@ -17,9 +17,13 @@ class AsrUnavailable(Exception):
     pass
 
 
+def _clean(value: str) -> str | None:
+    return value.strip().strip("\"'").strip() or None
+
+
 def api_key() -> str | None:
     """SARVAM_KEY from the environment, else from .env at the repo root."""
-    if key := os.environ.get("SARVAM_KEY"):
+    if key := _clean(os.environ.get("SARVAM_KEY", "")):
         return key
     try:
         lines = ENV_FILE.read_text(encoding="utf-8-sig").splitlines() if ENV_FILE.is_file() else []
@@ -29,7 +33,7 @@ def api_key() -> str | None:
     for line in lines:
         name, _, value = line.partition("=")
         if name.strip().removeprefix("export ").strip() == "SARVAM_KEY":
-            return value.strip().strip("\"'") or None
+            return _clean(value)
     return None
 
 
@@ -49,5 +53,7 @@ async def transcribe(audio: bytes, mime: str, keyterms: list[str] | None = None)
         return response.json()
     except (httpx.HTTPError, ValueError) as error:
         # shortcut: one provider; add the IndicConformer fallback once gated weights and a GPU exist
-        log.warning("speech recognition failed: %s", error)
+        # never the message: a bad header error repeats the key
+        status = getattr(getattr(error, "response", None), "status_code", "")
+        log.warning("speech recognition failed: %s %s", type(error).__name__, status)
         raise AsrUnavailable from error

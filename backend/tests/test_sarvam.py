@@ -1,5 +1,9 @@
+import asyncio
+
+import httpx
 import pytest
 
+import sarvam
 from sarvam import api_key
 
 
@@ -34,3 +38,23 @@ def test_a_file_that_is_not_utf8_is_reported_not_a_crash(no_real_env_file, caplo
     no_real_env_file.write_text("SARVAM_KEY=abc123", encoding="utf-16")
     assert api_key() is None
     assert "UTF-8" in caplog.text and "abc123" not in caplog.text
+
+
+@pytest.mark.parametrize("value", ["abc123 ", " abc123\r", '"abc123"', "'abc123' \n"])
+def test_stray_spaces_and_quotes_around_an_environment_key_are_ignored(monkeypatch, value):
+    # `docker --env-file` and pasted host secrets keep them, and a header refuses them
+    monkeypatch.setenv("SARVAM_KEY", value)
+    assert api_key() == "abc123"
+
+
+def test_a_failed_request_never_writes_the_key_to_the_log(monkeypatch, caplog):
+    monkeypatch.setenv("SARVAM_KEY", "very-secret-key")
+
+    def handler(request):
+        raise httpx.LocalProtocolError("Illegal header value b'very-secret-key '")
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(sarvam.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    with pytest.raises(sarvam.AsrUnavailable):
+        asyncio.run(sarvam.transcribe(b"x", "audio/webm"))
+    assert "very-secret-key" not in caplog.text and "LocalProtocolError" in caplog.text
