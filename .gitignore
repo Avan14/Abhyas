@@ -5,4 +5,3 @@ node_modules/
 frontend/dist/
 .env
 *.log
-frontend/public/audio/

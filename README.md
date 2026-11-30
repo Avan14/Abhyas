@@ -65,8 +65,7 @@ containers over HTTPS. Set these in the host's secret settings, never in the rep
 | `ASR_PER_DAY` | 2000 | Recordings accepted from everyone each day: the spending cap |
 
 Use `/healthz` as the health check. Run one instance: the limits are counted in memory and reset on restart. Beyond a
-limit, the app falls back to volunteer scoring and tap answers. Voice clips go into the image only if
-`frontend/public/audio/` holds them when it is built.
+limit, the app falls back to volunteer scoring and tap answers.
 
 ```sh
 docker build -t abhyas .
@@ -80,7 +79,9 @@ python build_audio.py             # from backend/, then npm run build
 ```
 
 Renders every fixed prompt with Bulbul into `frontend/public/audio/hi/`, where the build precaches it for offline use.
-Only new or edited text is rendered again. Until then the app uses the phone's own Hindi voice.
+The clips are committed, so builds and deploys need no key for them. Run this after editing any text in
+`content/items.json` and commit the result; only new or edited text is rendered. A missing clip falls back to the
+phone's own Hindi voice.
 
 ## Test
 
