@@ -71,7 +71,7 @@ async def label(manifest: Path, out: Path, keyterms: bool) -> None:
                 if "words" in item:
                     item = {"ref_text": item["words"][int(clip["word_index"])]["text"]}
                 path = manifest.parent / clip["audio"]
-                mime = mimetypes.guess_type(path)[0] or "audio/webm"
+                mime = (mimetypes.guess_type(path)[0] or "audio/webm").replace("video/", "audio/")
                 asr = await sarvam.transcribe(path.read_bytes(), mime, item.get("keyterms") if keyterms else None)
                 shared = {key: clip[key] for key in ("speaker", "group", "audio")}
                 writer.writerows(shared | row for row in label_rows(item, asr))

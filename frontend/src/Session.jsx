@@ -257,9 +257,9 @@ function Sum({ item, onRecord, onNext }) {
   const readBridge = async (clip) => {
     const result = await asr.run(clip)
     if (result.status === 'ASR_UNAVAILABLE') return
-    const ok = result.status === 'HEARD' && result.is_correct
-    setBridgeRead(ok)
-    say(ok ? 'शाबाश! आपने संख्या पढ़ ली।' : `यह ${answer} है।`)
+    if (result.status !== 'HEARD') return phrase('no_speech') // not heard is not wrong
+    setBridgeRead(result.is_correct)
+    say(result.is_correct ? 'शाबाश! आपने संख्या पढ़ ली।' : `यह ${answer} है।`)
   }
 
   return (

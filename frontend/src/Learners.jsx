@@ -17,7 +17,7 @@ export function Home({ learners, onPick, onNew }) {
       {learners.length > 0 && <p>अपना निशान छूइए</p>}
       <div className="grid">
         {learners.map((l) => (
-          <button type="button" className="tile" key={l.id} onClick={() => { say(l.name); onPick(l.id) }}>
+          <button type="button" className="tile" key={l.id} onClick={() => { onPick(l.id); say(`नमस्ते ${l.name} जी। आज पाँच मिनट अभ्यास करें?`) }}>
             <span className="big" aria-hidden="true">{l.symbol}</span>
             {l.name}
           </button>

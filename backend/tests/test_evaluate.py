@@ -52,6 +52,7 @@ def test_labelling_keeps_finished_rows_when_a_later_call_fails_and_never_overwri
 
     async def transcribe(audio, mime, keyterms=None, calls=[]):
         calls.append(1)
+        assert mime == "audio/webm"
         if len(calls) > 1:
             raise sarvam.AsrUnavailable
         return {"transcript": "आम"}
