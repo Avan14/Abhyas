@@ -35,11 +35,13 @@ export function addLearner(db, { name, symbol, ageBand, guardianConsent }) {
 
 export const removeLearner = (db, id) => ({ ...db, learners: db.learners.filter((l) => l.id !== id) })
 
-export const addAttempt = (db, id, attempt) => ({
-  ...db,
-  learners: db.learners.map((l) =>
-    l.id === id ? { ...l, attempts: [...l.attempts, { ...attempt, at: Date.now() }] } : l),
-})
+export function addAttempts(db, id, attempts) {
+  const at = Date.now()
+  const added = attempts.map((a) => ({ ...a, at }))
+  return { ...db, learners: db.learners.map((l) => (l.id === id ? { ...l, attempts: [...l.attempts, ...added] } : l)) }
+}
+
+export const addAttempt = (db, id, attempt) => addAttempts(db, id, [attempt])
 
 export const setNumerals = (db, id, numerals) => ({
   ...db,
@@ -72,7 +74,7 @@ export function dailyScores(attempts, section, limit = 7) {
   const own = attempts.filter((a) => a.section === section)
   return practiceDays(own).slice(-limit).map((day) => {
     const that = own.filter((a) => dayKey(a.at) === day)
-    return { day, pct: Math.round((100 * that.reduce((sum, a) => sum + a.correct / a.total, 0)) / that.length) }
+    return { day, pct: Math.round(100 * mean(that)) }
   })
 }
 
@@ -85,16 +87,48 @@ export function shareText(learner, passMark) {
     `अभ्यास — FLNAT तैयारी ${learner.symbol}`,
     line('reading'),
     `पढ़ने का स्तर: ${LEVEL[r.level]}`,
+    line('writing'),
     line('numeracy'),
-    'लिखना: कागज़ पर अभ्यास करें',
     `अभ्यास के दिन: ${practiceDays(learner.attempts).length}`,
     `पास का निशान ${passMark}% — यह अभ्यास का संकेत है, FLNAT के अंक नहीं।`,
   ].join('\n')
 }
 
-export function pickNext(items, attempts) {
+// Never-tried items in bank order, then the least recently tried.
+const byLastTried = (items, attempts) => {
   const lastTried = (item) => Math.max(0, ...attempts.filter((a) => a.itemId === item.id).map((a) => a.at))
-  return items.reduce((best, item) => (lastTried(item) < lastTried(best) ? item : best))
+  return [...items].sort((a, b) => lastTried(a) - lastTried(b))
+}
+
+export const pickNext = (items, attempts) => byLastTried(items, attempts)[0]
+
+// `count` items of different kinds, in the same order.
+export function pickMany(items, attempts, count) {
+  const kinds = new Set()
+  return byLastTried(items, attempts)
+    .filter((item) => !kinds.has(item.flnat_task) && kinds.add(item.flnat_task))
+    .slice(0, count)
+}
+
+const STAGES = ['letter', 'word', 'sentence', 'story']
+
+// Which stages of the reading path the learner has passed.
+export const stagesPassed = (attempts) => STAGES.map((task) => attempts.some((a) => a.task === task && a.passed))
+
+const mean = (attempts) => attempts.reduce((sum, a) => sum + a.correct / a.total, 0) / attempts.length
+
+// The latest mock test, marked out of 50 per section like the FLNAT paper.
+export function mockResult(attempts, passMark) {
+  const tests = attempts.filter((a) => a.mock)
+  if (!tests.length) return null
+  const latest = Math.max(...tests.map((a) => a.mock))
+  const passMarks = Math.ceil(passMark / 2) // 33% of 50 is 17
+  const sections = Object.fromEntries(Object.keys(SECTION).map((name) => {
+    const own = tests.filter((a) => a.mock === latest && a.section === name)
+    const marks = own.length ? Math.round(50 * mean(own)) : null
+    return [name, { marks, pass: marks !== null && marks >= passMarks }]
+  }))
+  return { at: latest, sections, passMarks, passed: Object.values(sections).every((s) => s.pass) }
 }
 
 // A practice indication for the volunteer, not a predicted FLNAT mark.
@@ -102,15 +136,16 @@ export function readiness(attempts, passMark) {
   const section = (name) => {
     const recent = attempts.filter((a) => a.section === name).slice(-RECENT)
     if (recent.length < MIN_ATTEMPTS) return { state: 'more', done: recent.length, pct: null }
-    const pct = Math.round((100 * recent.reduce((sum, a) => sum + a.correct / a.total, 0)) / recent.length)
+    const pct = Math.round(100 * mean(recent))
     return { state: pct >= passMark ? 'on_track' : 'practise', done: recent.length, pct }
   }
-  const passed = (task) => attempts.some((a) => a.task === task && a.passed)
+  const highest = stagesPassed(attempts).lastIndexOf(true)
   const latest = new Map(attempts.filter((a) => a.section === 'numeracy').map((a) => [a.task, a.correct === a.total]))
   return {
     reading: section('reading'),
+    writing: section('writing'),
     numeracy: section('numeracy'),
-    level: passed('sentence') ? 'sentence' : passed('word') ? 'word' : 'start',
+    level: STAGES[highest] ?? 'start',
     mastered: [...latest].filter(([, ok]) => ok).map(([task]) => task),
     lastPractised: attempts.at(-1)?.at ?? null,
   }

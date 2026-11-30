@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
-  MAX_LEARNERS, addAttempt, addLearner, dailyScores, load, numerals, pickNext, practiceDays, readiness, removeLearner,
-  save, setNumerals, shareText, week,
+  MAX_LEARNERS, addAttempt, addAttempts, addLearner, dailyScores, load, mockResult, numerals, pickMany, pickNext, practiceDays, readiness, removeLearner,
+  save, setNumerals, shareText, stagesPassed, week,
 } from './store.js'
 
 const memory = (initial = {}) => ({
@@ -133,4 +133,48 @@ test('the shared report carries scores but never the name', () => {
 
 test('nothing is shared about a learner under 18', () => {
   assert.equal(shareText({ name: 'x', symbol: '🥭', ageBand: '15-17', attempts: [] }, 33), null)
+})
+
+test('writing is a section of its own', () => {
+  const written = [4, 5, 3].map((n) => attempt('writing', n, 5, { task: 'dictation' }))
+  assert.equal(readiness(written, 33).writing.pct, 80)
+  assert.equal(readiness([], 33).writing.state, 'more')
+})
+
+test('the level follows the highest stage passed on the path', () => {
+  const pass = (task) => attempt('reading', 5, 5, { task, passed: true })
+  assert.deepEqual(stagesPassed([pass('letter'), pass('sentence')]), [true, false, true, false])
+  assert.equal(readiness([pass('letter')], 33).level, 'letter')
+  assert.equal(readiness([pass('story'), pass('word')], 33).level, 'story')
+})
+
+test('several items are picked least recently tried first, one of each kind', () => {
+  const items = [
+    { id: 'a', flnat_task: 'x' }, { id: 'b', flnat_task: 'x' }, { id: 'c', flnat_task: 'y' }, { id: 'd', flnat_task: 'z' },
+  ]
+  assert.deepEqual(pickMany(items, [], 3).map((i) => i.id), ['a', 'c', 'd'])
+  assert.deepEqual(pickMany(items, [{ itemId: 'a', at: 5 }], 2).map((i) => i.id), ['b', 'c'])
+})
+
+test('a finished mock test is saved at once and marked out of 50 per section', () => {
+  const added = addLearner(load(memory()), kamla)
+  const parts = [
+    attempt('reading', 5, 5), attempt('reading', 3, 7), attempt('writing', 1, 5), attempt('numeracy', 1, 1),
+    attempt('numeracy', 0, 1),
+  ]
+  const [learner] = addAttempts(added.db, added.id, parts.map((a) => ({ ...a, mock: 7 }))).learners
+  assert.equal(learner.attempts.length, 5)
+  const result = mockResult(learner.attempts, 33)
+  assert.deepEqual(result.sections.reading, { marks: 36, pass: true })
+  assert.deepEqual(result.sections.writing, { marks: 10, pass: false })
+  assert.deepEqual(result.sections.numeracy, { marks: 25, pass: true })
+  assert.equal(result.passMarks, 17)
+  assert.equal(result.passed, false) // one weak section fails the whole test
+})
+
+test('only the latest mock test is reported, and none before the first', () => {
+  assert.equal(mockResult([attempt('reading', 1, 1)], 33), null)
+  const all = (mock, n) => ['reading', 'writing', 'numeracy'].map((s) => attempt(s, n, 2, { mock, at: mock }))
+  const result = mockResult([...all(1, 0), ...all(2, 1)], 50)
+  assert.deepEqual([result.passed, result.passMarks, result.sections.reading.marks], [true, 25, 25])
 })
