@@ -12,6 +12,7 @@ from hindi import number, tokens
 CORRECT, CLOSE, MISSED = "CORRECT", "CLOSE", "MISSED"
 T_OK, T_CLOSE = 0.80, 0.55  # tune on the evaluation set
 LONG_PAUSE_S = 1.5
+_VOWEL_SIGNS = re.compile("[ा-ौॢॣ]")
 _WORD = re.compile(r"[^\s।॥.,!?;:\"'()\[\]\-–—…‘’“”/]+(?:[.,:]\d+)*")
 
 
@@ -39,7 +40,11 @@ def similarity(a: str, b: str) -> float:
     if x is not None and y is not None:
         # shortcut: one written word per heard word, so "500" does not match "पांच सौ"
         return float(x == y)
-    return 1 - edit_distance(a, b) / max(len(a), len(b))
+    score = 1 - edit_distance(a, b) / max(len(a), len(b))
+    # Same consonants is a matra slip, accent or ASR spelling, even in a two-letter word such as न/ना.
+    if _VOWEL_SIGNS.sub("", a) == _VOWEL_SIGNS.sub("", b):
+        return max(score, T_CLOSE)
+    return score
 
 
 def align(ref: list[str], hyp: list[str]) -> dict[int, int]:

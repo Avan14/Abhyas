@@ -85,3 +85,14 @@ def test_four_missed_words_fail_the_sentence_but_amber_does_not_count():
 def test_word_by_word_reading_with_long_pauses_fails_the_level():
     r = score_reading(MALARIA, asr(*"मच्छर के काटने से मलेरिया होता है".split(), gaps=[(2, 2), (4, 2)]))
     assert (r["long_pauses"], r["level_pass"]) == (2, False)
+
+
+def test_a_vowel_sign_difference_on_a_short_word_is_amber_not_missed():
+    # seen from saaras:v4: written "न", heard "ना"
+    r = score_reading("पिन किसी को न बताएँ", asr("पिन", "किसी", "को", "ना", "बताएं"))
+    assert labels(r)[3] == "CLOSE"
+
+
+def test_a_different_short_word_is_still_missed():
+    r = score_reading("पिन किसी को न बताएँ", asr("पिन", "किसी", "को", "मत", "बताएं"))
+    assert labels(r)[3] == "MISSED"
