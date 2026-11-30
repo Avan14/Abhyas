@@ -5,13 +5,13 @@ Only new or edited text is rendered. Clip names are the ones the app asks for.
 
 import base64
 import json
-import os
 import time
 from pathlib import Path
 
 import httpx
 
 from reading import split_words
+from sarvam import api_key
 
 ROOT = Path(__file__).parent.parent
 OUT = ROOT / "frontend" / "public" / "audio" / "hi"
@@ -51,9 +51,9 @@ def render(text: str, key: str) -> bytes:
 
 
 def build(wanted: dict[str, str], out: Path = OUT) -> None:
-    key = os.environ.get("SARVAM_KEY")
+    key = api_key()
     if not key:
-        raise SystemExit("Set SARVAM_KEY first.")
+        raise SystemExit("Set SARVAM_KEY in the environment or in .env first.")
     out.mkdir(parents=True, exist_ok=True)
     record = out / "texts.json"
     done = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}

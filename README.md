@@ -18,12 +18,18 @@ section-by-section FLNAT practice card.
 Needs Python 3.13, Node 22 and a [Sarvam](https://www.sarvam.ai) API key. Without a key the app still runs, with
 volunteer-scored reading and tap answers.
 
+Put the key in a `.env` file at the repository root (git ignores it), saved as UTF-8. A `SARVAM_KEY` environment
+variable takes precedence.
+
+```
+SARVAM_KEY=your-key
+```
+
 ```sh
 # server, from backend/
 python -m venv .venv
 .venv/Scripts/activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
-export SARVAM_KEY=...             # PowerShell: $env:SARVAM_KEY = "..."
 uvicorn main:app --port 8000
 
 # app, from frontend/ (second terminal)

@@ -3,11 +3,13 @@
 import json
 import logging
 import os
+from pathlib import Path
 
 import httpx
 
 URL = "https://api.sarvam.ai/speech-to-text"
 PROVIDER = "sarvam:saaras:v4"
+ENV_FILE = Path(__file__).parent.parent / ".env"
 log = logging.getLogger("abhyas")
 
 
@@ -15,8 +17,24 @@ class AsrUnavailable(Exception):
     pass
 
 
+def api_key() -> str | None:
+    """SARVAM_KEY from the environment, else from .env at the repo root."""
+    if key := os.environ.get("SARVAM_KEY"):
+        return key
+    try:
+        lines = ENV_FILE.read_text(encoding="utf-8-sig").splitlines() if ENV_FILE.is_file() else []
+    except UnicodeError:
+        log.error("could not read %s: save it as UTF-8", ENV_FILE)
+        return None
+    for line in lines:
+        name, _, value = line.partition("=")
+        if name.strip().removeprefix("export ").strip() == "SARVAM_KEY":
+            return value.strip().strip("\"'") or None
+    return None
+
+
 async def transcribe(audio: bytes, mime: str, keyterms: list[str] | None = None) -> dict:
-    key = os.environ.get("SARVAM_KEY")
+    key = api_key()
     if not key:
         log.error("SARVAM_KEY is not set")
         raise AsrUnavailable

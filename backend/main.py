@@ -2,7 +2,6 @@
 
 import json
 import logging
-import os
 import time
 from pathlib import Path
 
@@ -66,7 +65,7 @@ def respond(item_id: str, started: float, result: dict) -> dict:
 
 @app.get("/healthz")
 def healthz():
-    return {"ok": True, "asr": bool(os.environ.get("SARVAM_KEY"))}
+    return {"ok": True, "asr": bool(sarvam.api_key())}
 
 
 @app.post("/score/reading")
