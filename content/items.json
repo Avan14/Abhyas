@@ -50,14 +50,14 @@
       ]
     },
     {
-      "id": "R-S-01", "level": "sentence", "flnat_task": "sentence_halves", "primer_lesson": 4,
-      "ref_text": "होली रंगों का त्योहार है।", "picture": "🎨",
-      "comprehension": { "statement": "होली में रंग खेलते हैं।", "answer": true }
-    },
-    {
       "id": "R-S-02", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 5,
       "ref_text": "मच्छर के काटने से मलेरिया होता है।", "picture": "🦟", "keyterms": ["मलेरिया"],
       "comprehension": { "statement": "मलेरिया पानी पीने से होता है।", "answer": false }
+    },
+    {
+      "id": "R-S-01", "level": "sentence", "flnat_task": "sentence_halves", "primer_lesson": 4,
+      "ref_text": "होली रंगों का त्योहार है।", "picture": "🎨",
+      "comprehension": { "statement": "होली में रंग खेलते हैं।", "answer": true }
     },
     {
       "id": "R-S-03", "level": "sentence", "flnat_task": "tick_cross", "primer_lesson": 7,
@@ -101,35 +101,35 @@
       "prompt_text": "कुर्सी 450 रुपये की है। आपने सौ-सौ के पाँच नोट दिए। कितने रुपये वापस मिलेंगे?",
       "picture": "🪑 ₹450", "notes": [100, 100, 100, 100, 100],
       "answer": { "type": "amount", "value": 50 }, "choices": [40, 50, 150, 550],
-      "bridge": { "text": "500 − 450 = 50", "number": 50 }
+      "bridge": "500 − 450 = 50"
     },
     {
       "id": "N-W-02", "flnat_task": "word_problem", "primer_lesson": 2, "aser_level": "subtraction",
       "prompt_text": "प्याज़ 40 रुपये किलो है। आपने 2 किलो लिया और 100 का नोट दिया। कितने रुपये वापस मिलेंगे?",
       "picture": "🧅 ₹40", "notes": [100],
       "answer": { "type": "amount", "value": 20 }, "choices": [20, 40, 60, 80],
-      "bridge": { "text": "40 × 2 = 80,  100 − 80 = 20", "number": 20 }
+      "bridge": "40 × 2 = 80,  100 − 80 = 20"
     },
     {
       "id": "N-W-03", "flnat_task": "word_problem", "primer_lesson": 5, "aser_level": "division",
       "prompt_text": "चीनी 40 रुपये किलो है। डेढ़ किलो कितने की होगी?",
       "picture": "🍚 ₹40",
       "answer": { "type": "amount", "value": 60 }, "choices": [50, 60, 80, 140],
-      "bridge": { "text": "40 + 20 = 60", "number": 60 }
+      "bridge": "40 + 20 = 60"
     },
     {
       "id": "N-W-04", "flnat_task": "word_problem", "primer_lesson": 5, "aser_level": "division",
       "prompt_text": "शीशी में 100 मिलीलीटर दवा है। रोज़ 10 मिलीलीटर लेनी है। कितने दिन चलेगी?",
       "picture": "🧴 100 ml",
       "answer": { "type": "number", "value": 10 }, "choices": [10, 90, 100, 110],
-      "bridge": { "text": "100 ÷ 10 = 10", "number": 10 }
+      "bridge": "100 ÷ 10 = 10"
     },
     {
       "id": "N-W-05", "flnat_task": "word_problem", "primer_lesson": 4, "aser_level": "subtraction",
       "prompt_text": "495 किलो चावल में से 292 किलो बिक गया। कितना बचा?",
       "picture": "🌾 495 kg",
       "answer": { "type": "number", "value": 203 }, "choices": [103, 203, 213, 787],
-      "bridge": { "text": "495 − 292 = 203", "number": 203 }
+      "bridge": "495 − 292 = 203"
     },
     {
       "id": "N-C-01", "flnat_task": "count_match", "primer_lesson": 1, "aser_level": "numbers_1_9",
