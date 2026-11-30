@@ -3,8 +3,9 @@ import { useState } from 'react'
 
 import { SECTION, STATE, LEVEL, TASK } from './labels.js'
 import { Back } from './Learners.jsx'
+import { MockScores } from './mock.jsx'
 import { HoldButton } from './parts.jsx'
-import { dailyScores, practiceDays, readiness, shareText, week } from './store.js'
+import { dailyScores, mockResult, practiceDays, readiness, shareText, week } from './store.js'
 
 const shortDay = (day) => `${Number(day.slice(8))}/${Number(day.slice(5, 7))}`
 
@@ -34,7 +35,7 @@ function PassMark({ value, onChange }) {
 
 export function Dashboard({ learners, passMark, onPassMark, onOpen, onBack }) {
   const rows = learners.map((learner) => ({ learner, ...readiness(learner.attempts, passMark) }))
-  const ready = rows.filter((r) => r.reading.state === 'on_track' && r.numeracy.state === 'on_track').length
+  const ready = rows.filter((r) => Object.keys(SECTION).every((name) => r[name].state === 'on_track')).length
   const practised = learners.filter((l) => week(l.attempts).some((d) => d.lit)).length
 
   return (
@@ -44,10 +45,10 @@ export function Dashboard({ learners, passMark, onPassMark, onOpen, onBack }) {
       <dl className="stats">
         <div><dt>शिक्षार्थी</dt><dd>{learners.length}</dd></div>
         <div><dt>इस हफ़्ते अभ्यास</dt><dd>{practised}</dd></div>
-        <div><dt>दोनों भाग सही राह पर</dt><dd>{ready}</dd></div>
+        <div><dt>तीनों भाग सही राह पर</dt><dd>{ready}</dd></div>
       </dl>
       <ul className="roster">
-        {rows.map(({ learner, reading, numeracy, level, lastPractised }) => (
+        {rows.map(({ learner, level, lastPractised, ...sections }) => (
           <li key={learner.id}>
             <button type="button" onClick={() => onOpen(learner.id)}>
               <span className="who">
@@ -55,8 +56,7 @@ export function Dashboard({ learners, passMark, onPassMark, onOpen, onBack }) {
                 <strong>{learner.name}</strong>
                 <span className="chip">{LEVEL[level]}</span>
               </span>
-              <Meter label={SECTION.reading} result={reading} />
-              <Meter label={SECTION.numeracy} result={numeracy} />
+              {Object.entries(SECTION).map(([name, label]) => <Meter key={name} label={label} result={sections[name]} />)}
               <small>
                 {practiceDays(learner.attempts).length} दिन अभ्यास · आख़िरी:{' '}
                 {lastPractised ? new Date(lastPractised).toLocaleDateString('hi-IN') : '—'}
@@ -119,6 +119,8 @@ function Section({ title, result }) {
 export function Card({ learner, passMark, onPassMark, onNumerals, onRemove, onBack }) {
   const [shared, setShared] = useState('')
   const r = readiness(learner.attempts, passMark)
+  const test = mockResult(learner.attempts, passMark)
+  const speeds = learner.attempts.filter((a) => a.task === 'story' && a.wcpm).slice(-5).map((a) => a.wcpm)
   const report = shareText(learner, passMark)
 
   const share = async () => {
@@ -136,18 +138,24 @@ export function Card({ learner, passMark, onPassMark, onNumerals, onRemove, onBa
       <Back onClick={onBack} />
       <span className="medallion" aria-hidden="true">{learner.symbol}</span>
       <h2>{learner.name} — FLNAT तैयारी</h2>
-      <Section title={SECTION.reading} result={r.reading} />
-      <Section title={SECTION.numeracy} result={r.numeracy} />
+      {Object.entries(SECTION).map(([name, title]) => <Section key={name} title={title} result={r[name]} />)}
       <div className="card">
-        <h3>लिखना <small>50 अंक</small></h3>
-        <p><strong>कागज़ पर अभ्यास करें</strong> — यह ऐप लिखना नहीं जाँचता।</p>
+        <h3>पिछली अभ्यास परीक्षा {test && <small>{new Date(test.at).toLocaleDateString('hi-IN')}</small>}</h3>
+        {test ? <MockScores result={test} /> : <p>अभी नहीं हुई। शिक्षार्थी की स्क्रीन पर “अभ्यास परीक्षा” छूइए।</p>}
       </div>
       <p>पढ़ने का स्तर: <span className="chip">{LEVEL[r.level]}</span></p>
       {r.mastered.length > 0 && (
         <p className="chips">आ गया: {r.mastered.map((t) => <span className="chip" key={t}>{TASK[t] ?? t}</span>)}</p>
       )}
-      <Trend title={SECTION.reading} scores={dailyScores(learner.attempts, 'reading')} passMark={passMark} />
-      <Trend title={SECTION.numeracy} scores={dailyScores(learner.attempts, 'numeracy')} passMark={passMark} />
+      {speeds.length > 0 && (
+        <p className="panel">
+          कहानी पढ़ने की रफ़्तार (शब्द प्रति मिनट): <strong>{speeds.join(' → ')}</strong>
+          <br /><span className="hint">अपनी पिछली रफ़्तार से तुलना के लिए; पास होने का नियम नहीं।</span>
+        </p>
+      )}
+      {Object.entries(SECTION).map(([name, title]) => (
+        <Trend key={name} title={title} scores={dailyScores(learner.attempts, name)} passMark={passMark} />
+      ))}
       {report ? (
         <>
           <button type="button" className="primary" onClick={share}>रिपोर्ट भेजें (नाम के बिना)</button>

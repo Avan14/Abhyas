@@ -7,8 +7,11 @@ section-by-section FLNAT practice card.
 
 ## Screens
 
-- **Learner:** symbol picker, a level path (अक्षर → शब्द → वाक्य → कहानी), a diya for each practice day, and a rangoli at
-  the end of a session. Correctly read words move on by themselves.
+- **Learner:** symbol picker, a daily practice session, and a level path whose steps can each be practised: letters by
+  touch (अक्षर), words (शब्द), sentences (वाक्य) and a story read a sentence at a time (कहानी). Also writing on paper
+  with the volunteer judging, and maths with drawn clocks and calendars. A diya lights for each practice day.
+- **Mock test:** reading, writing and numeracy with no hints, ending in practice marks out of 50 per section against
+  the 33% or 50% pass mark. It is saved only if finished.
 - **Volunteer:** hold "शिक्षक" on the first screen for all learners at a glance. Each learner's card shows FLNAT practice
   readiness, daily progress charts, a Devanagari numeral setting, and a report to send on that leaves out the name (not
   offered for learners under 18).
@@ -76,7 +79,7 @@ python evaluate.py label recordings.csv labels.csv      # add --no-keyterms to c
 python evaluate.py report labels.csv
 ```
 
-`recordings.csv` has the columns `audio,item_id,word_index,speaker,group`. Record only consenting adults, keep audio
+`recordings.csv` has the columns `audio,item_id,word_index,sentence_index,speaker,group`. Record only consenting adults, keep audio
 outside this repository, and delete it once labelling is done.
 
 ## Privacy
@@ -88,7 +91,8 @@ outside this repository, and delete it once labelling is done.
 
 ## Limits
 
-- Reading aloud is the practice method; the FLNAT paper itself is written. Writing is not covered.
+- Reading aloud is the practice method; the FLNAT paper itself is written.
+- The app cannot check handwriting; the volunteer does. Mock-test marks are not predicted FLNAT marks.
 - Android browsers cannot recognise speech offline, so offline reading is scored by the volunteer.
 - The readiness card shows practice results, not predicted marks.
 - Scoring thresholds are untuned, and the Hindi content needs review by a fluent speaker.

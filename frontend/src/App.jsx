@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react'
 import { closeMic, openMic, stopSpeaking } from './audio.js'
 import { Home, NewLearner, Ready } from './Learners.jsx'
 import Session from './Session.jsx'
-import { addAttempt, addLearner, load, removeLearner, save, setNumerals } from './store.js'
+import { addAttempts, addLearner, load, removeLearner, save, setNumerals } from './store.js'
 import { Card, Dashboard } from './Teacher.jsx'
+
+const NO_MIC = ['letter', 'writing'] // activities that are all taps
 
 export default function App() {
   const [db, setDb] = useState(() => load())
@@ -21,11 +23,11 @@ export default function App() {
     }
   }, [db])
 
-  // `from` is where the teacher card's back button returns to.
-  const go = (name, id = screen.id, from) => {
+  // `extra` is the session's activity, or where the teacher card's back button returns to.
+  const go = (name, id = screen.id, extra) => {
     stopSpeaking()
     if (name !== 'session') closeMic()
-    setScreen({ name, id, from })
+    setScreen({ name, id, ...extra })
     window.scrollTo(0, 0)
   }
   const setPassMark = (passMark) => setDb({ ...db, passMark })
@@ -49,7 +51,7 @@ export default function App() {
           learners={db.learners}
           passMark={db.passMark}
           onPassMark={setPassMark}
-          onOpen={(id) => go('card', id, 'teacher')}
+          onOpen={(id) => go('card', id, { from: 'teacher' })}
           onBack={() => go('home')}
         />
       )
@@ -68,7 +70,9 @@ export default function App() {
       return (
         <Session
           learner={learner}
-          onAttempt={(attempt) => setDb((current) => addAttempt(current, learner.id, attempt))}
+          activity={screen.activity}
+          passMark={db.passMark}
+          onAttempts={(attempts) => setDb((current) => addAttempts(current, learner.id, attempts))}
           onCard={() => go('card')}
           onExit={() => go('ready')}
           onHome={() => go('home')}
@@ -92,7 +96,10 @@ export default function App() {
       <Ready
         learner={learner}
         // a refused microphone still allows tap and volunteer-scored practice
-        onStart={async () => { await openMic(); go('session') }}
+        onStart={async (activity) => {
+          if (!NO_MIC.includes(activity)) await openMic()
+          go('session', learner.id, { activity })
+        }}
         onCard={() => go('card')}
         onBack={() => go('home')}
       />

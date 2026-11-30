@@ -2,20 +2,22 @@
 import bank from '../../content/items.json'
 import { Diya, Rangoli } from './art.jsx'
 import { Next } from './parts.jsx'
-import { practiceDays, readiness, week } from './store.js'
+import { practiceDays, stagesPassed, week } from './store.js'
 
-const STAGES = ['अक्षर', 'शब्द', 'वाक्य', 'कहानी']
-const REACHED = { start: 0, word: 1, sentence: 2 }
+const STAGES = [['letter', 'अक्षर'], ['word', 'शब्द'], ['sentence', 'वाक्य'], ['story', 'कहानी']]
 
-export function LevelPath({ attempts }) {
-  const now = REACHED[readiness(attempts, 33).level]
+// Every stage can be practised at any time; the marker shows how far the learner has come.
+export function LevelPath({ attempts, onPick }) {
+  const passed = stagesPassed(attempts)
+  const now = Math.min(passed.lastIndexOf(true) + 1, STAGES.length - 1)
   return (
     <ol className="path" aria-label="पढ़ने का रास्ता">
-      {STAGES.map((stage, i) => (
-        <li key={stage} className={i <= now ? 'reached' : ''} aria-current={i === now ? 'step' : undefined}>
-          <span aria-hidden="true">{i < now ? '✓' : i + 1}</span>
-          {stage}
-          {stage === 'कहानी' && <small>जल्द</small>}
+      {STAGES.map(([stage, name], i) => (
+        <li key={stage} className={passed[i] || i <= now ? 'reached' : ''}>
+          <button type="button" aria-current={i === now ? 'step' : undefined} onClick={() => onPick(stage)}>
+            <span aria-hidden="true">{passed[i] ? '✓' : i + 1}</span>
+            {name}
+          </button>
         </li>
       ))}
     </ol>
@@ -40,7 +42,10 @@ export function DiyaWeek({ attempts, fmt = String }) {
   )
 }
 
-const RESULT = { word: 'शब्द', sentence: 'वाक्य', tick_cross: 'सही या गलत' }
+const RESULT = {
+  letter: 'अक्षर', word: 'शब्द', sentence: 'वाक्य', tick_cross: 'सही या गलत', story: 'कहानी',
+  story_question: 'कहानी का सवाल', dictation: 'लिखना',
+}
 
 export function Summary({ learner, today, fmt, onCard, onHome }) {
   return (

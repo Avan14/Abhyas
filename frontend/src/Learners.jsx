@@ -123,13 +123,15 @@ export function NewLearner({ onCreate, onCancel }) {
   )
 }
 
+const MORE = [['writing', '✍️', 'लिखना'], ['numbers', '🔢', 'गणित'], ['mock', '📝', 'अभ्यास परीक्षा']]
+
 export function Ready({ learner, onStart, onCard, onBack }) {
   const [starting, setStarting] = useState(false) // the phone may be asking for the microphone
   const fmt = (value) => numerals(value, learner.numerals)
-  const start = () => {
+  const start = (activity) => {
     if (starting) return
     setStarting(true)
-    onStart()
+    onStart(activity)
   }
   return (
     <section>
@@ -137,9 +139,18 @@ export function Ready({ learner, onStart, onCard, onBack }) {
       <span className="medallion large" aria-hidden="true">{learner.symbol}</span>
       <h2>नमस्ते {learner.name} जी</h2>
       <Speak onClick={() => phrase('greeting')} />
-      <LevelPath attempts={learner.attempts} />
+      <Next onClick={() => start('daily')}>{starting ? 'माइक चालू हो रहा है…' : `${learner.name} का अभ्यास शुरू करें`}</Next>
+      <p className="hint">किसी भी कदम को छूकर उसका अभ्यास करें</p>
+      <LevelPath attempts={learner.attempts} onPick={start} />
+      <div className="grid three">
+        {MORE.map(([activity, picture, label]) => (
+          <button type="button" className="tile" key={activity} onClick={() => start(activity)}>
+            <span className="big" aria-hidden="true">{picture}</span>
+            {label}
+          </button>
+        ))}
+      </div>
       <DiyaWeek attempts={learner.attempts} fmt={fmt} />
-      <Next onClick={start}>{starting ? 'माइक चालू हो रहा है…' : `${learner.name} का अभ्यास शुरू करें`}</Next>
       <p className="hint">शिक्षक: देख लीजिए कि फ़ोन {learner.name} के हाथ में है।</p>
       <button type="button" className="link" onClick={onCard}>शिक्षक कार्ड</button>
     </section>
