@@ -31,6 +31,26 @@ export const phrase = (key) => say(bank.phrases[key], `p-${key}`)
 
 let stream = null
 let tone = null
+let analyser = null
+let levels = new Uint8Array(0)
+
+// How loud each frequency band is right now, for the bars on the mic button.
+export function micLevels() {
+  analyser?.getByteFrequencyData(levels)
+  return levels
+}
+
+// Only the bars depend on this, so a phone that refuses it can still record.
+function listenForLevels() {
+  try {
+    analyser = tone.createAnalyser()
+    analyser.fftSize = 256
+    tone.createMediaStreamSource(stream).connect(analyser)
+    levels = new Uint8Array(analyser.frequencyBinCount)
+  } catch {
+    analyser = null
+  }
+}
 
 // The stream stays open for the whole session so recording starts the moment the button goes down.
 export async function openMic() {
@@ -38,6 +58,7 @@ export async function openMic() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     tone ??= new AudioContext()
+    listenForLevels()
     return true
   } catch {
     stream = null
@@ -48,6 +69,8 @@ export async function openMic() {
 export function closeMic() {
   stream?.getTracks().forEach((t) => t.stop())
   stream = null
+  analyser = null
+  levels = new Uint8Array(0)
 }
 
 function beep() {

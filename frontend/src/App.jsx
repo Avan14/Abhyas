@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 
 import { closeMic, openMic, stopSpeaking } from './audio.js'
-import { Card, Home, NewLearner, Ready } from './Learners.jsx'
+import { Home, NewLearner, Ready } from './Learners.jsx'
 import Session from './Session.jsx'
-import { addAttempt, addLearner, load, removeLearner, save } from './store.js'
+import { addAttempt, addLearner, load, removeLearner, save, setNumerals } from './store.js'
+import { Card, Dashboard } from './Teacher.jsx'
 
 export default function App() {
   const [db, setDb] = useState(() => load())
@@ -20,11 +21,14 @@ export default function App() {
     }
   }, [db])
 
-  const go = (name, id = screen.id) => {
+  // `from` is where the teacher card's back button returns to.
+  const go = (name, id = screen.id, from) => {
     stopSpeaking()
     if (name !== 'session') closeMic()
-    setScreen({ name, id })
+    setScreen({ name, id, from })
+    window.scrollTo(0, 0)
   }
+  const setPassMark = (passMark) => setDb({ ...db, passMark })
 
   const view = () => {
     if (screen.name === 'new') {
@@ -39,7 +43,27 @@ export default function App() {
         />
       )
     }
-    if (screen.name === 'home' || !learner) return <Home learners={db.learners} onPick={(id) => go('ready', id)} onNew={() => go('new')} />
+    if (screen.name === 'teacher') {
+      return (
+        <Dashboard
+          learners={db.learners}
+          passMark={db.passMark}
+          onPassMark={setPassMark}
+          onOpen={(id) => go('card', id, 'teacher')}
+          onBack={() => go('home')}
+        />
+      )
+    }
+    if (screen.name === 'home' || !learner) {
+      return (
+        <Home
+          learners={db.learners}
+          onPick={(id) => go('ready', id)}
+          onNew={() => go('new')}
+          onTeacher={() => go('teacher')}
+        />
+      )
+    }
     if (screen.name === 'session') {
       return (
         <Session
@@ -47,16 +71,20 @@ export default function App() {
           onAttempt={(attempt) => setDb((current) => addAttempt(current, learner.id, attempt))}
           onCard={() => go('card')}
           onExit={() => go('ready')}
+          onHome={() => go('home')}
         />
       )
     }
     if (screen.name === 'card') {
+      const back = screen.from ?? 'ready'
       return (
         <Card
           learner={learner}
           passMark={db.passMark}
-          onPassMark={(passMark) => setDb({ ...db, passMark })}
-          onBack={() => go('ready')}
+          onPassMark={setPassMark}
+          onNumerals={(value) => setDb(setNumerals(db, learner.id, value))}
+          onRemove={() => { setDb(removeLearner(db, learner.id)); go(back === 'teacher' ? 'teacher' : 'home') }}
+          onBack={() => go(back)}
         />
       )
     }
@@ -67,7 +95,6 @@ export default function App() {
         onStart={async () => { await openMic(); go('session') }}
         onCard={() => go('card')}
         onBack={() => go('home')}
-        onRemove={() => { setDb(removeLearner(db, learner.id)); go('home') }}
       />
     )
   }
@@ -75,7 +102,7 @@ export default function App() {
   return (
     <main>
       {unsaved && <p role="alert" className="warning">फ़ोन में जगह नहीं है — प्रगति सेव नहीं हो रही।</p>}
-      {view()}
+      <div className="screen" key={`${screen.name}-${screen.id}`}>{view()}</div>
     </main>
   )
 }

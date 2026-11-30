@@ -5,6 +5,16 @@ Android phone. The learner reads words and a sentence aloud, sees each word mark
 a tick-or-cross question, and solves a spoken money problem that is read back for confirmation. The volunteer gets a
 section-by-section FLNAT practice card.
 
+## Screens
+
+- **Learner:** symbol picker, a level path (अक्षर → शब्द → वाक्य → कहानी), a diya for each practice day, and a rangoli at
+  the end of a session. Correctly read words move on by themselves.
+- **Volunteer:** hold "शिक्षक" on the first screen for all learners at a glance. Each learner's card shows FLNAT practice
+  readiness, daily progress charts, a Devanagari numeral setting, and a report to send on that leaves out the name (not
+  offered for learners under 18).
+
+The hold guards against stray taps; it is not a lock.
+
 ## Layout
 
 | Path | What it holds |

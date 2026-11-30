@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       workbox: {
-        // prompts and pictures are precached so practice screens work with no network
-        globPatterns: ['**/*.{js,css,html,svg,opus}'],
+        // prompts, pictures and fonts are precached so practice screens work with no network
+        globPatterns: ['**/*.{js,css,html,svg,opus,woff2}'],
         navigateFallbackDenylist: [/^\/score/, /^\/healthz/],
       },
       manifest: {
@@ -23,8 +23,8 @@ export default defineConfig({
         lang: 'hi',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#14532d',
-        background_color: '#fbfaf5',
+        theme_color: '#29306b',
+        background_color: '#f6eedc',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
     }),

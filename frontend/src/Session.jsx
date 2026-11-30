@@ -5,10 +5,12 @@ import { useEffect, useState } from 'react'
 import bank from '../../content/items.json'
 import { score } from './api.js'
 import { phrase, say } from './audio.js'
+import { Summary } from './journey.jsx'
 import { MicButton, Next, Speak } from './parts.jsx'
-import { pickNext } from './store.js'
+import { numerals, pickNext } from './store.js'
 
 const MAX_FAILS = 2
+const AUTO_MS = 1600 // long enough to hear the praise
 // Same word boundaries as split_words() in backend/reading.py.
 const splitWords = (text) => text.match(/[^\s।॥.,!?;:"'()[\]\-–—…‘’“”/]+(?:[.,:]\d+)*/g)
 
@@ -25,16 +27,24 @@ function useScoring(kind, itemId) {
   return { busy, down, run, markDown: () => setDown(true) }
 }
 
-function Words({ item, onRecord, onNext }) {
+function Words({ item, fmt, onRecord, onNext }) {
   const [index, setIndex] = useState(0)
   const [marks, setMarks] = useState([])
   const [label, setLabel] = useState(null)
   const [fails, setFails] = useState(0)
+  const [stay, setStay] = useState(false) // the learner asked to hear it again
   const asr = useScoring('reading', item.id)
   const word = item.words[index]
   const byVolunteer = asr.down || fails >= MAX_FAILS
+  const auto = label === 'CORRECT' && !stay
 
   useEffect(() => { phrase('read_word') }, [index])
+  // A correctly read word moves on by itself; anything else waits for a tap.
+  useEffect(() => {
+    if (!auto) return undefined
+    const timer = setTimeout(() => finishWord(true, 'asr'), AUTO_MS)
+    return () => clearTimeout(timer)
+  }, [auto])
 
   const finishWord = (ok, mode) => {
     const all = [...marks, { ok, mode }]
@@ -43,6 +53,7 @@ function Words({ item, onRecord, onNext }) {
       setIndex(index + 1)
       setLabel(null)
       setFails(0)
+      setStay(false)
       return
     }
     const correct = all.filter((m) => m.ok).length
@@ -67,14 +78,16 @@ function Words({ item, onRecord, onNext }) {
 
   return (
     <>
-      <p className="note">शब्द {index + 1} / {item.words.length}</p>
-      <p className="huge" aria-hidden="true">{word.picture}</p>
-      <p className={`word-card ${label ?? ''}`}>{word.text}</p>
-      <Speak onClick={() => say(word.text, `${item.id}-w${index}`)} />
+      <p className="hint">शब्द {fmt(index + 1)} / {fmt(item.words.length)}</p>
+      <div className="screen flashcard" key={index}>
+        <p className="huge" aria-hidden="true">{word.picture}</p>
+        <p className={`word-card ${label ?? ''}`}>{word.text}</p>
+      </div>
+      <Speak onClick={() => { setStay(true); say(word.text, `${item.id}-w${index}`) }} />
       {label ? (
         <>
           <p role="status">{label === 'CORRECT' ? '✓ सही' : '↻ एक बार और सुनिए'}</p>
-          <Next onClick={() => finishWord(true, 'asr')} />
+          <Next autoMs={auto ? AUTO_MS : undefined} onClick={() => finishWord(true, 'asr')} />
         </>
       ) : byVolunteer ? (
         <div className="volunteer">
@@ -94,7 +107,7 @@ function Words({ item, onRecord, onNext }) {
 
 const WORD_STATE = { CORRECT: 'सही', CLOSE: 'फिर से', MISSED: 'सुनाई नहीं दिया' }
 
-function Sentence({ item, onRecord, onNext }) {
+function Sentence({ item, fmt, onRecord, onNext }) {
   const words = splitWords(item.ref_text)
   const [result, setResult] = useState(null)
   const [tries, setTries] = useState(0)
@@ -148,7 +161,7 @@ function Sentence({ item, onRecord, onNext }) {
       <p className="sentence">
         {words.map((word, i) => (
           <button
-            type="button" key={i} className={stateOf(i) ?? ''} onClick={() => tap(i)}
+            type="button" key={i} className={stateOf(i) ?? ''} onClick={() => tap(i)} style={{ '--i': i }}
             aria-label={stateOf(i) ? `${word}, ${WORD_STATE[stateOf(i)]}` : word}
             aria-pressed={marked ? marked.has(i) : undefined}
           >
@@ -165,7 +178,7 @@ function Sentence({ item, onRecord, onNext }) {
       ) : (
         <>
           {fails > 0 && !result && <p role="status">{bank.phrases.no_speech}</p>}
-          {result && <p role="status">{words.length} में से {result.correct} शब्द सही। किसी भी शब्द को छूकर सुनिए।</p>}
+          {result && <p role="status">{fmt(words.length)} में से {fmt(result.correct)} शब्द सही। किसी भी शब्द को छूकर सुनिए।</p>}
           {tries < 2 && !asr.down && <MicButton busy={asr.busy} onClip={hear} onFail={asr.markDown} />}
           {result && !asr.busy && (
             <>
@@ -197,7 +210,7 @@ function Check({ item, onRecord, onNext }) {
 
   return (
     <>
-      <p className="note">पढ़ा हुआ वाक्य: {item.ref_text}</p>
+      <p className="hint">पढ़ा हुआ वाक्य: {item.ref_text}</p>
       <p className="statement">{statement}</p>
       <Speak onClick={ask} />
       {picked === null ? (
@@ -217,9 +230,9 @@ function Check({ item, onRecord, onNext }) {
   )
 }
 
-function Sum({ item, onRecord, onNext }) {
+function Sum({ item, fmt, onRecord, onNext }) {
   const { type, value: answer } = item.answer
-  const show = (value) => (type === 'amount' ? `₹${value}` : String(value))
+  const show = (value) => fmt(type === 'amount' ? `₹${value}` : value)
   const spoken = (value) => (type === 'amount' ? `${value} रुपये` : String(value))
   const [heard, setHeard] = useState(null)
   const [fails, setFails] = useState(0)
@@ -266,13 +279,13 @@ function Sum({ item, onRecord, onNext }) {
 
   return (
     <>
-      <p className="picture" aria-hidden="true">{item.picture}</p>
+      <p className="picture" aria-hidden="true">{fmt(item.picture)}</p>
       {item.notes && (
         <p className="notes" aria-label={`${item.notes.length} नोट`}>
-          {item.notes.map((note, i) => <span key={i}>₹{note}</span>)}
+          {item.notes.map((note, i) => <span key={i} style={{ '--i': i }}>{fmt(`₹${note}`)}</span>)}
         </p>
       )}
-      <p className="statement">{item.prompt_text}</p>
+      <p className="statement">{fmt(item.prompt_text)}</p>
       <Speak onClick={ask} />
       {done ? (
         <>
@@ -281,14 +294,14 @@ function Sum({ item, onRecord, onNext }) {
           </p>
           {item.bridge && (
             <div className="bridge">
-              <p className="sum">{item.bridge}</p>
+              <p className="sum">{fmt(item.bridge)}</p>
               {!asr.down && bridgeRead === null && (
                 <>
                   <p>{bank.phrases.read_number}</p>
                   <MicButton busy={asr.busy} onClip={readBridge} onFail={asr.markDown} />
                 </>
               )}
-              {bridgeRead !== null && <p role="status">{bridgeRead ? '✓ शाबाश!' : `यह ${answer} है।`}</p>}
+              {bridgeRead !== null && <p role="status">{bridgeRead ? '✓ शाबाश!' : `यह ${fmt(answer)} है।`}</p>}
             </div>
           )}
           <Next onClick={onNext} />
@@ -312,7 +325,7 @@ function Sum({ item, onRecord, onNext }) {
           <p>{bank.phrases.pick_answer}</p>
           <div className="grid">
             {item.choices.map((choice) => (
-              <button type="button" className="tile note-choice" key={choice} onClick={() => settle(choice === answer, 'tap')}>
+              <button type="button" className="tile choice" key={choice} onClick={() => settle(choice === answer, 'tap')}>
                 {show(choice)}
               </button>
             ))}
@@ -328,7 +341,7 @@ function Sum({ item, onRecord, onNext }) {
   )
 }
 
-export default function Session({ learner, onAttempt, onCard, onExit }) {
+export default function Session({ learner, onAttempt, onCard, onExit, onHome }) {
   // Chosen once, so recording a score does not swap the item on screen.
   const [plan] = useState(() => {
     const next = (items) => pickNext(items, learner.attempts)
@@ -339,7 +352,12 @@ export default function Session({ learner, onAttempt, onCard, onExit }) {
     }
   })
   const [step, setStep] = useState(0)
-  const props = { onRecord: onAttempt, onNext: () => setStep((s) => s + 1) }
+  const [today, setToday] = useState([])
+  const props = {
+    fmt: (value) => numerals(value, learner.numerals),
+    onRecord: (attempt) => { setToday((done) => [...done, attempt]); onAttempt(attempt) },
+    onNext: () => { setStep((s) => s + 1); window.scrollTo(0, 0) },
+  }
   const steps = [
     <Words item={plan.words} {...props} />,
     <Sentence item={plan.sentence} {...props} />,
@@ -354,16 +372,18 @@ export default function Session({ learner, onAttempt, onCard, onExit }) {
     <section>
       <header>
         <button type="button" className="back" onClick={onExit}>✕ बंद करें</button>
-        <progress max={steps.length} value={step} aria-label="अभ्यास की प्रगति" />
+        <span
+          className="steps" role="progressbar" aria-label="अभ्यास की प्रगति"
+          aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={step}
+        >
+          {steps.map((_, i) => <i key={i} className={i < step ? 'done' : i === step ? 'now' : ''} />)}
+        </span>
       </header>
-      {finished ? (
-        <>
-          <p className="huge" aria-hidden="true">{learner.symbol}</p>
-          <h2>{bank.phrases.done}</h2>
-          <p>आज आपने 3 काम पूरे किए।</p>
-          <Next onClick={onCard}>शिक्षक कार्ड</Next>
-        </>
-      ) : steps[step]}
+      <div className="screen stack" key={step}>
+        {finished ? (
+          <Summary learner={learner} today={today} fmt={props.fmt} onCard={onCard} onHome={onHome} />
+        ) : steps[step]}
+      </div>
     </section>
   )
 }
